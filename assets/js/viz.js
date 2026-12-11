@@ -2,6 +2,15 @@
 // step counter, and the scattering name. Each is self-contained.
 window.VIZ = {};
 
+// Colours come from the page's CSS variables, so the drawings follow light and dark mode.
+const TH = {};
+function readTheme() {
+  const cs = getComputedStyle(document.documentElement), v = (n) => cs.getPropertyValue(n).trim();
+  Object.assign(TH, { ink: v("--ink"), ink2: v("--ink-2"), muted: v("--muted"), line: v("--line"), paper2: v("--paper-2"), card: v("--card"), blue: v("--blue"), blueDeep: v("--blue-deep"), inkRGB: v("--ink-rgb"), blueRGB: v("--blue-rgb"), deepRGB: v("--blue-deep-rgb"), faint: v("--line") });
+}
+readTheme();
+window.addEventListener("themechange", readTheme);
+
 const DPR = () => Math.min(2, window.devicePixelRatio || 1);
 function fitCanvas(c) {
   const r = c.getBoundingClientRect();
@@ -139,7 +148,7 @@ VIZ.butterfly = function (stage) {
       for (let k = 0; k < 3; k++) {
         ctx.beginPath();
         ctx.arc(r.x, r.y, r.r + k * 9, -0.9, 0.9);
-        ctx.strokeStyle = `rgba(31,95,191,${(r.a * (1 - k * 0.3)).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(${TH.blueRGB},${(r.a * (1 - k * 0.3)).toFixed(3)})`;
         ctx.lineWidth = 1;
         ctx.stroke();
       }
@@ -159,7 +168,7 @@ VIZ.butterfly = function (stage) {
       const x = cx + r * Math.cos(p.th) + sway;
       const y = base - p.h * HH * (0.55 + 0.45 * E) + r * 0.18 * Math.sin(p.th);
       const front = 0.5 + 0.5 * Math.sin(p.th);
-      ctx.fillStyle = `rgba(${front > 0.5 ? "31,95,191" : "26,26,26"},${(0.12 + 0.5 * front * E).toFixed(3)})`;
+      ctx.fillStyle = `rgba(${front > 0.5 ? TH.blueRGB : TH.inkRGB},${(0.12 + 0.5 * front * E).toFixed(3)})`;
       ctx.beginPath(); ctx.arc(x, y, 0.7 + 1.5 * front, 0, 7); ctx.fill();
     }
     // qubits caught in the funnel, as kets and bras
@@ -173,7 +182,7 @@ VIZ.butterfly = function (stage) {
         if (k.r0 === undefined) { k.r0 = (5 + 125 * Math.pow(k.h, 1.7)) * (0.45 + 0.55 * Math.max(E, 0.4)) * (W < 600 ? 0.55 : 1); k.y0 = base - k.h * HH * (0.55 + 0.45 * Math.max(E, 0.4)); }
         const x = cx + k.r0 * Math.cos(k.th), y = k.y0;
         ctx.font = `italic 22px "Source Serif 4", Georgia, serif`;
-        ctx.fillStyle = "rgba(31,95,191,0.95)";
+        ctx.fillStyle = `rgba(${TH.blueRGB},0.95)`;
         ctx.fillText(k.txt, x - 14, y);
         continue;
       }
@@ -184,18 +193,18 @@ VIZ.butterfly = function (stage) {
       const front = 0.5 + 0.5 * Math.sin(k.th);
       const fade = Math.min(1, k.h * 8) * Math.min(1, (1 - k.h) * 6);
       ctx.font = `italic ${Math.round(10 + 7 * front)}px "Source Serif 4", Georgia, serif`;
-      ctx.fillStyle = `rgba(${front > 0.5 ? "18,62,133" : "26,26,26"},${((0.3 + 0.7 * front) * fade * Math.min(1, 0.3 + E * 2)).toFixed(3)})`;
+      ctx.fillStyle = `rgba(${front > 0.5 ? TH.deepRGB : TH.inkRGB},${((0.3 + 0.7 * front) * fade * Math.min(1, 0.3 + E * 2)).toFixed(3)})`;
       ctx.fillText(k.txt, x - 10, y);
     }
     // ground swirl
-    ctx.strokeStyle = `rgba(26,26,26,${(0.08 + 0.12 * E).toFixed(3)})`; ctx.lineWidth = 1;
+    ctx.strokeStyle = `rgba(${TH.inkRGB},${(0.08 + 0.12 * E).toFixed(3)})`; ctx.lineWidth = 1;
     for (let k = 1; k <= 3; k++) { ctx.beginPath(); ctx.ellipse(cx, base + 4, 14 * k * (0.5 + E), 3.5 * k * (0.5 + E), 0, 0, 7); ctx.stroke(); }
     // puffs drifting from the butterfly into the funnel
     for (let i = puffs.length - 1; i >= 0; i--) {
       const p = puffs[i];
       const ax = (cx - p.x) * 0.0009, ay = (base - 40 - p.y) * 0.0006;
       p.vx += ax; p.vy += ay; p.x += p.vx; p.y += p.vy; p.life -= 0.006;
-      ctx.fillStyle = `rgba(31,95,191,${(0.5 * p.life).toFixed(3)})`;
+      ctx.fillStyle = `rgba(${TH.blueRGB},${(0.5 * p.life).toFixed(3)})`;
       ctx.beginPath(); ctx.arc(p.x, p.y, 1.6, 0, 7); ctx.fill();
       if (p.life <= 0 || p.x > cx + 40) puffs.splice(i, 1);
     }
@@ -219,9 +228,9 @@ VIZ.billiard = function (canvas, readout, onChange) {
   }
   const side = (a, b, q) => (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]);
   function outline() {
-    ctx.strokeStyle = "#1A1A1A"; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = TH.ink; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(...P[0]); ctx.lineTo(...P[1]); ctx.lineTo(...P[2]); ctx.closePath(); ctx.stroke();
-    ctx.fillStyle = "#1A1A1A"; P.forEach((q) => { ctx.beginPath(); ctx.arc(q[0], q[1], 4, 0, 7); ctx.fill(); });
+    ctx.fillStyle = TH.ink; P.forEach((q) => { ctx.beginPath(); ctx.arc(q[0], q[1], 4, 0, 7); ctx.fill(); });
   }
   function angles() {
     return P.map((a, i) => {
@@ -238,7 +247,7 @@ VIZ.billiard = function (canvas, readout, onChange) {
   function step() {
     if (drag < 0) {
       const s0 = side(P[0], P[1], P[2]) > 0 ? 1 : -1;
-      ctx.strokeStyle = "rgba(31,95,191,0.16)"; ctx.lineWidth = 1;
+      ctx.strokeStyle = `rgba(${TH.blueRGB},0.16)`; ctx.lineWidth = 1;
       for (let k = 0; k < 8; k++) {
         let q = [p[0] + v[0] * 2, p[1] + v[1] * 2];
         for (let i = 0; i < 3; i++) {
@@ -263,6 +272,7 @@ VIZ.billiard = function (canvas, readout, onChange) {
   window.addEventListener("mousemove", move); window.addEventListener("touchmove", move, { passive: false });
   window.addEventListener("mouseup", up); window.addEventListener("touchend", up);
   window.addEventListener("resize", () => reset());
+  window.addEventListener("themechange", () => reset(true));
   reset(); step();
   // build a triangle from two angles given in degrees, scaled to fit the box
   return {
@@ -318,8 +328,8 @@ VIZ.stepCounter = function (canvas, readout, buttons) {
     const sw = (right - left) / N, sh = (bottom - stairTop) / N;
     for (let i = 0; i < N; i++) {
       const x0 = left + i * sw, y0 = bottom - i * sh;
-      ctx.fillStyle = "#F4F2EC"; ctx.fillRect(x0, y0, sw, bottom - y0);
-      ctx.strokeStyle = "#1A1A1A"; ctx.lineWidth = 0.8;
+      ctx.fillStyle = TH.paper2; ctx.fillRect(x0, y0, sw, bottom - y0);
+      ctx.strokeStyle = TH.ink; ctx.lineWidth = 0.8;
       ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + sw, y0); ctx.lineTo(x0 + sw, y0 - sh); ctx.stroke();
       const hgt = Math.min(H * 0.3, p[i] * H * 1.4);
       ctx.fillStyle = rgba(mode, Math.min(0.9, 0.25 + p[i] * 5).toFixed(3));
@@ -329,10 +339,10 @@ VIZ.stepCounter = function (canvas, readout, buttons) {
     ctx.fillStyle = rgba(mode, 1); ctx.beginPath(); ctx.arc(left + K * sw + sw / 2, bottom - K * sh - 10, 5, 0, 7); ctx.fill();
     // C(t) plot with both curves
     const gx = 44, gy = 30, gw = Math.min(W * 0.55, 300), gh = H * 0.26;
-    ctx.fillStyle = "#fff"; ctx.fillRect(gx, gy, gw, gh);
-    ctx.strokeStyle = "#1A1A1A"; ctx.lineWidth = 0.8; ctx.strokeRect(gx, gy, gw, gh);
+    ctx.fillStyle = TH.card; ctx.fillRect(gx, gy, gw, gh);
+    ctx.strokeStyle = TH.ink; ctx.lineWidth = 0.8; ctx.strokeRect(gx, gy, gw, gh);
     const X = (s) => gx + (s / T) * gw, Y = (c) => gy + gh - (c / (N - 1)) * gh * 0.95;
-    ctx.setLineDash([3, 3]); ctx.strokeStyle = "#B5AD9C"; ctx.beginPath(); ctx.moveTo(gx, Y((N - 1) / 2)); ctx.lineTo(gx + gw, Y((N - 1) / 2)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = TH.muted; ctx.beginPath(); ctx.moveTo(gx, Y((N - 1) / 2)); ctx.lineTo(gx + gw, Y((N - 1) / 2)); ctx.stroke(); ctx.setLineDash([]);
     for (const k of ["regular", "chaotic"]) {
       const on = k === mode, c = curves[k];
       ctx.beginPath();
@@ -340,7 +350,7 @@ VIZ.stepCounter = function (canvas, readout, buttons) {
       for (let i = 0; i <= upto && i < c.length; i++) { const x = X(i * 0.05), y = Y(c[i]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
       ctx.strokeStyle = on ? rgba(k, 1) : rgba(k, 0.3); ctx.lineWidth = on ? 1.8 : 1; ctx.stroke();
     }
-    ctx.fillStyle = "#4A453D"; ctx.font = "11px IBM Plex Mono, monospace";
+    ctx.fillStyle = TH.ink2; ctx.font = "11px IBM Plex Mono, monospace";
     ctx.save(); ctx.translate(gx - 10, gy + gh / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center"; ctx.fillText("C(t)", 0, 0); ctx.restore();
     ctx.textAlign = "right"; ctx.fillText("time", gx + gw, gy + gh + 14); ctx.textAlign = "left";
     // legend
@@ -348,7 +358,7 @@ VIZ.stepCounter = function (canvas, readout, buttons) {
       const lx = gx + gw - 74, ly = gy + 12 + i * 14;
       ctx.strokeStyle = rgba(k, k === mode ? 1 : 0.45); ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(lx, ly - 4); ctx.lineTo(lx + 14, ly - 4); ctx.stroke();
-      ctx.fillStyle = k === mode ? "#1A1A1A" : "#7A7366"; ctx.fillText(lab, lx + 19, ly);
+      ctx.fillStyle = k === mode ? TH.ink : TH.muted; ctx.fillText(lab, lx + 19, ly);
     });
     if (readout) readout.innerHTML = `average step <b>${K.toFixed(1)}</b>`;
     requestAnimationFrame(draw);
@@ -390,7 +400,7 @@ VIZ.scatterName = function (el, area) {
   (function d() {
     const r = c.getBoundingClientRect();
     ctx.clearRect(0, 0, r.width, r.height);
-    rip.forEach((o) => { o.r += 1.5; ctx.strokeStyle = `rgba(31,95,191,${Math.max(0, 0.3 - o.r / 220).toFixed(3)})`; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, 7); ctx.stroke(); });
+    rip.forEach((o) => { o.r += 1.5; ctx.strokeStyle = `rgba(${TH.blueRGB},${Math.max(0, 0.3 - o.r / 220).toFixed(3)})`; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, 7); ctx.stroke(); });
     rip = rip.filter((o) => o.r < 66);
     requestAnimationFrame(d);
   })();
@@ -410,22 +420,22 @@ VIZ.time = function (canvas) {
     ctx.clearRect(0, 0, W, H);
     const y0 = H * 0.55, A = H * 0.22, x0 = 24, x1 = W - 24, T = 14;
     const X = (s) => x0 + ((x1 - x0) * s) / T;
-    ctx.strokeStyle = "#E3DDCF"; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke();
+    ctx.strokeStyle = TH.line; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke();
     ctx.beginPath();
     for (let s = 0; s <= T; s += 0.05) { const y = y0 - A * sig(s); s ? ctx.lineTo(X(s), y) : ctx.moveTo(X(s), y); }
-    ctx.strokeStyle = "#1A1A1A"; ctx.lineWidth = 1.1; ctx.stroke();
+    ctx.strokeStyle = TH.ink; ctx.lineWidth = 1.1; ctx.stroke();
     const t1 = 2 + 1.2 * Math.sin(t * 0.7), t2 = t1 + 4 + 3 * (0.5 + 0.5 * Math.sin(t * 0.43));
     const c = sig(t1) * sig(t2);
     [t1, t2].forEach((s, i) => {
-      ctx.strokeStyle = "rgba(31,95,191,0.5)"; ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = `rgba(${TH.blueRGB},0.5)`; ctx.setLineDash([3, 3]);
       ctx.beginPath(); ctx.moveTo(X(s), H * 0.18); ctx.lineTo(X(s), H * 0.9); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = "#1F5FBF"; ctx.beginPath(); ctx.arc(X(s), y0 - A * sig(s), 4.5, 0, 7); ctx.fill();
-      ctx.fillStyle = "#4A453D"; ctx.font = "12px IBM Plex Mono, monospace"; ctx.fillText(i ? "t₂" : "t₁", X(s) - 7, H * 0.95);
+      ctx.fillStyle = TH.blue; ctx.beginPath(); ctx.arc(X(s), y0 - A * sig(s), 4.5, 0, 7); ctx.fill();
+      ctx.fillStyle = TH.ink2; ctx.font = "12px IBM Plex Mono, monospace"; ctx.fillText(i ? "t₂" : "t₁", X(s) - 7, H * 0.95);
     });
     const mx = (X(t1) + X(t2)) / 2, span = X(t2) - X(t1);
     ctx.beginPath(); ctx.moveTo(X(t1), H * 0.18); ctx.quadraticCurveTo(mx, H * 0.18 - span * 0.25, X(t2), H * 0.18);
-    ctx.strokeStyle = c < 0 ? "#123E85" : "#1F5FBF"; ctx.lineWidth = 1 + 3 * Math.abs(c); ctx.stroke();
-    ctx.fillStyle = "#4A453D"; ctx.font = "12px IBM Plex Mono, monospace";
+    ctx.strokeStyle = c < 0 ? TH.blueDeep : TH.blue; ctx.lineWidth = 1 + 3 * Math.abs(c); ctx.stroke();
+    ctx.fillStyle = TH.ink2; ctx.font = "12px IBM Plex Mono, monospace";
     ctx.fillText(`C(t₁,t₂) = ${c.toFixed(2)}`, 16, 22);
     requestAnimationFrame(d);
   })();
@@ -492,27 +502,27 @@ VIZ.tiling = function (canvas) {
       g.beginPath();
       v.forEach((a, e) => edgePath(a, v[(e + 1) % P], e === 0));
       g.closePath();
-      g.fillStyle = layer % 2 ? "rgba(31,95,191,0.10)" : "rgba(255,255,255,0.0)";
-      if (layer === 0) g.fillStyle = "rgba(31,95,191,0.22)";
+      g.fillStyle = layer % 2 ? `rgba(${TH.blueRGB},0.10)` : "rgba(255,255,255,0.0)";
+      if (layer === 0) g.fillStyle = `rgba(${TH.blueRGB},0.22)`;
       g.fill();
-      g.strokeStyle = `rgba(18,62,133,${Math.max(0.12, 0.8 - layer * 0.11).toFixed(2)})`;
+      g.strokeStyle = `rgba(${TH.deepRGB},${Math.max(0.12, 0.8 - layer * 0.11).toFixed(2)})`;
       g.lineWidth = Math.max(0.35, 1.3 - layer * 0.16);
       g.stroke();
     }
   }
   const fit = () => { ({ x: ctx, w: W, h: H } = fitCanvas(canvas)); render(); };
-  fit(); window.addEventListener("resize", fit);
+  fit(); window.addEventListener("resize", fit); window.addEventListener("themechange", render);
   (function d() {
     t += 0.016;
     ctx.clearRect(0, 0, W, H);
     const R = Math.min(W - 60, H - 90) * 0.42, cx = W / 2, cy = (H - 30) / 2, S = img.width / DPR();
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.drawImage(img, -S / 2, -S / 2, S, S); ctx.restore();
-    ctx.strokeStyle = "#1A1A1A"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+    ctx.strokeStyle = TH.ink; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
     const n = 48;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * 2 * Math.PI + rot, up = Math.sin(t * 1.3 + i * 0.9 + Math.sin(i * 0.37) * 4) > 0;
       const x = cx + (R + 12) * Math.cos(a), y = cy + (R + 12) * Math.sin(a), dx = Math.cos(a) * 6 * (up ? 1 : -1), dy = Math.sin(a) * 6 * (up ? 1 : -1);
-      ctx.strokeStyle = up ? "#1F5FBF" : "#1A1A1A"; ctx.lineWidth = 1.2;
+      ctx.strokeStyle = up ? TH.blue : TH.ink; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(x - dx, y - dy); ctx.lineTo(x + dx, y + dy); ctx.stroke();
       ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(x + dx, y + dy, 1.6, 0, 7); ctx.fill();
     }
@@ -539,27 +549,27 @@ VIZ.swarm = function (canvas) {
     for (let k = 0; k < nL; k++) {
       const active = k % 2 === ph;
       const a = x0 + k * L * dx - dx * 0.4, b = x0 + ((k + 1) * L - 1) * dx + dx * 0.4;
-      ctx.strokeStyle = active ? "#1F5FBF" : "#D9D2C2"; ctx.lineWidth = active ? 1.6 : 1;
+      ctx.strokeStyle = active ? TH.blue : TH.faint; ctx.lineWidth = active ? 1.6 : 1;
       ctx.beginPath(); ctx.moveTo(a, y - 44); ctx.lineTo(a, y - 52); ctx.lineTo(b, y - 52); ctx.lineTo(b, y - 44); ctx.stroke();
-      ctx.fillStyle = active ? "#1F5FBF" : "#B5AD9C"; ctx.font = "11px IBM Plex Mono, monospace";
+      ctx.fillStyle = active ? TH.blue : TH.muted; ctx.font = "11px IBM Plex Mono, monospace";
       ctx.fillText(`learner ${k + 1}`, a, y - 60);
       if (active) for (let i = k * L; i < (k + 1) * L; i++) acc[i] = Math.min(1, acc[i] + 0.0025 * (1 - acc[i]) * 3);
     }
     // bonds and tensors
-    ctx.strokeStyle = "#1A1A1A"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    ctx.strokeStyle = TH.ink; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
     for (let i = 0; i < N; i++) {
       const x = x0 + i * dx, k = Math.floor(i / L), active = k % 2 === ph;
-      ctx.strokeStyle = "#1A1A1A"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 18); ctx.stroke();
+      ctx.strokeStyle = TH.ink; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 18); ctx.stroke();
       const glow = active ? 0.5 + 0.5 * Math.sin(frac * Math.PI) : 0;
-      ctx.fillStyle = `rgba(31,95,191,${(0.15 + 0.75 * acc[i]).toFixed(3)})`;
+      ctx.fillStyle = `rgba(${TH.blueRGB},${(0.15 + 0.75 * acc[i]).toFixed(3)})`;
       ctx.fillRect(x - 7, y - 7, 14, 14);
-      if (glow > 0.05) { ctx.strokeStyle = `rgba(31,95,191,${(glow * 0.6).toFixed(2)})`; ctx.strokeRect(x - 10, y - 10, 20, 20); }
+      if (glow > 0.05) { ctx.strokeStyle = `rgba(${TH.blueRGB},${(glow * 0.6).toFixed(2)})`; ctx.strokeRect(x - 10, y - 10, 20, 20); }
     }
     const f = acc.reduce((s, v) => s + v, 0) / N;
-    ctx.fillStyle = "#4A453D"; ctx.font = "12px IBM Plex Mono, monospace";
+    ctx.fillStyle = TH.ink2; ctx.font = "12px IBM Plex Mono, monospace";
     ctx.fillText(`shared state · fidelity ${f.toFixed(2)}`, 16, 22);
-    ctx.fillStyle = "#F3EFE6"; ctx.fillRect(16, H - 40, W - 32, 6);
-    ctx.fillStyle = "#1F5FBF"; ctx.fillRect(16, H - 40, (W - 32) * f, 6);
+    ctx.fillStyle = TH.paper2; ctx.fillRect(16, H - 40, W - 32, 6);
+    ctx.fillStyle = TH.blue; ctx.fillRect(16, H - 40, (W - 32) * f, 6);
     if (f > 0.985) acc.fill(0.15);
     requestAnimationFrame(d);
   })();

@@ -1,4 +1,12 @@
 // Shared header, footer and small effects used on every page.
+// Theme: the visitor's choice is remembered; otherwise follow the system setting.
+(function () {
+  let saved = null;
+  try { saved = localStorage.getItem("theme"); } catch (e) {}
+  const dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+})();
+
 (function () {
   const P = window.PROFILE;
   const page = document.body.dataset.page || "";
@@ -21,10 +29,13 @@
           <span class="brand-name" id="brand-name">${P.name}</span>
         </a>
       </div>
-      <button class="menu-btn" id="menu-btn" aria-label="Menu">menu</button>
-      <nav class="nav" id="nav">
-        ${nav.filter(([k]) => k !== "photos" || P.showPhotography).map(([k, h, t]) => `<a href="${h}" class="${k === page ? "active" : ""}">${t}</a>`).join("")}
-      </nav>
+      <div class="head-right">
+        <button class="menu-btn" id="menu-btn" aria-label="Menu">menu</button>
+        <nav class="nav" id="nav">
+          ${nav.filter(([k]) => k !== "photos" || P.showPhotography).map(([k, h, t]) => `<a href="${h}" class="${k === page ? "active" : ""}">${t}</a>`).join("")}
+        </nav>
+        <button class="theme-btn" id="theme-btn" aria-label="Switch between light and dark mode"></button>
+      </div>
     </div>`;
   document.body.prepend(header);
 
@@ -39,6 +50,18 @@
 
   const bb = document.getElementById("back-btn");
   if (bb) bb.onclick = () => (history.length > 1 ? history.back() : (location.href = "index.html"));
+  const tb = document.getElementById("theme-btn");
+  const SUN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+  const MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+  const paint = () => { const d = document.documentElement.dataset.theme === "dark"; tb.innerHTML = d ? SUN : MOON; tb.title = d ? "Light mode" : "Dark mode"; };
+  paint();
+  tb.onclick = () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    paint();
+    window.dispatchEvent(new Event("themechange"));
+  };
   document.getElementById("menu-btn").onclick = () => document.getElementById("nav").classList.toggle("open");
 
   // Butterfly effect on the name: a small nudge, iterated through the
