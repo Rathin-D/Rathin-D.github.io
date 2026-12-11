@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photography and travel · Rathindra Nath Das</title>
+<meta name="claude:search" content="Personal academic website of a theoretical physicist working on quantum systems out of equilibrium, quantum information and geometry. Visitors browse research themes with interactive physics animations, a filterable paper list with plain-language discussions, essays, a CV with a world map of talks, and a photography gallery. Warm paper-and-ink look with a half-blue, half-sketched butterfly emblem.">
+<meta name="description" content="Rathindra Nath Das, theoretical physicist working on quantum systems out of equilibrium, quantum information and geometry. Postdoctoral researcher at the MIT Center for Theoretical Physics and the University of Würzburg.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rathindra Nath Das · Quantum dynamics, information and geometry">
+<meta property="og:description" content="Theoretical physicist at the MIT Center for Theoretical Physics and the University of Würzburg, working on quantum systems out of equilibrium, quantum information and geometry.">
+<meta property="og:image" content="https://rathin-d.github.io/assets/img/og.png">
+<meta property="og:url" content="https://rathin-d.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://rathin-d.github.io/assets/img/og.png">
+<link rel="icon" href="assets/img/butterfly.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=DM+Sans:wght@600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="photos">
+
+<div class="page-head"><div class="wrap">
+  <div class="label">photography and travel</div>
+  <h1>Photography and travel</h1>
+  <p class="lead" style="max-width:44em">Away from the blackboard I love to travel and take photographs, often of places that conferences and research visits have taken me to.</p>
+</div></div>
+<div class="wrap"><div class="gallery" id="g"></div>
+  <section style="padding:60px 0 0;border:none"><div class="section-head"><h2>Travel notes</h2></div><ul class="news" id="travel"></ul></section>
+</div>
+<div class="lightbox" id="lb"><div id="lb-in"></div><div class="cap" id="lb-cap"></div></div>
+
+<script src="data/profile.js"></script>
+<script src="data/papers.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="data/photos.js"></script>
+<script src="data/travel.js"></script>
+<script>
+const g = document.getElementById('g');
+const inner = (p, big) => p.src ? `<img src="${p.src}" alt="${p.caption || ''}" loading="lazy">` : `<div class="ph" style="height:${big ? Math.min(innerHeight * .8, p.h * 1.6) : p.h}px;${big ? 'width:' + Math.min(innerWidth * .8, 900) + 'px;' : ''}background:linear-gradient(160deg,${p.c[0]},${p.c[1]})">your photo here</div>`;
+g.innerHTML = PHOTOS.map((p, i) => `<figure data-i="${i}">${inner(p)}<figcaption>${p.caption || ''}</figcaption></figure>`).join('');
+const lb = document.getElementById('lb');
+g.querySelectorAll('figure').forEach(f => f.onclick = () => { const p = PHOTOS[+f.dataset.i]; document.getElementById('lb-in').innerHTML = inner(p, true); document.getElementById('lb-cap').textContent = p.caption || ''; lb.classList.add('open'); });
+lb.onclick = () => lb.classList.remove('open');
+document.getElementById('travel').innerHTML = TRAVEL.length ? TRAVEL.map(t => `<li><span class="date">${t.date}</span><span><b>${t.place}</b>${t.text ? ' · ' + t.text : ''}</span></li>`).join('') : '<li><span class="muted">Travel notes are on their way.</span></li>';
+document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+</script>
+</body>
+</html>

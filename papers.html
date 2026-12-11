@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Papers · Rathindra Nath Das</title>
+<meta name="claude:search" content="Personal academic website of a theoretical physicist working on quantum systems out of equilibrium, quantum information and geometry. Visitors browse research themes with interactive physics animations, a filterable paper list with plain-language discussions, essays, a CV with a world map of talks, and a photography gallery. Warm paper-and-ink look with a half-blue, half-sketched butterfly emblem.">
+<meta name="description" content="Rathindra Nath Das, theoretical physicist working on quantum systems out of equilibrium, quantum information and geometry. Postdoctoral researcher at the MIT Center for Theoretical Physics and the University of Würzburg.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rathindra Nath Das · Quantum dynamics, information and geometry">
+<meta property="og:description" content="Theoretical physicist at the MIT Center for Theoretical Physics and the University of Würzburg, working on quantum systems out of equilibrium, quantum information and geometry.">
+<meta property="og:image" content="https://rathin-d.github.io/assets/img/og.png">
+<meta property="og:url" content="https://rathin-d.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://rathin-d.github.io/assets/img/og.png">
+<link rel="icon" href="assets/img/butterfly.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=DM+Sans:wght@600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<script defer src="assets/vendor/katex/katex.min.js"></script>
+<script defer src="assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="papers">
+
+<div class="page-head"><div class="wrap">
+  <div class="label">publications</div>
+  <h1>Papers</h1>
+  <p class="lead" style="max-width:44em">Authors are listed alphabetically, except for the experimental collaboration, which follows its own convention. Click <i>discussion</i> under any paper for a short account in plain language.</p>
+</div></div>
+<div class="wrap">
+  <input class="search" id="q" placeholder="Search titles, co-authors, journals">
+  <div class="filters" id="filters"></div>
+  <div id="list"></div>
+</div>
+
+<script src="data/profile.js"></script>
+<script src="data/papers.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+const all = [...THEMES, EARLY_THEME];
+let cur = 'all', q = '';
+const params = new URLSearchParams(location.search); if (params.get('theme')) cur = params.get('theme');
+function renderFilters() {
+  document.getElementById('filters').innerHTML = [['all', 'All papers'], ...all.map(t => [t.id, t.title])].map(([id, l]) => `<button class="chip ${id === cur ? 'on' : ''}" data-id="${id}">${l}</button>`).join('');
+  document.querySelectorAll('#filters .chip').forEach(b => b.onclick = () => { cur = b.dataset.id; renderFilters(); render(); });
+}
+function render() {
+  const list = PAPERS.filter(p => (cur === 'all' || p.themes.includes(cur)) && (!q || (p.title + p.authors.join(' ') + p.venue).toLowerCase().includes(q)));
+  document.getElementById('list').innerHTML = list.map(p => {
+    const t = all.find(x => x.id === p.themes[0]);
+    return `<div class="paper"><div class="yr">${p.year}</div><div>
+      <a class="t" href="paper.html?id=${p.id}">${p.title}</a>${t ? `<span class="theme-tag">${t.title}</span>` : ''}
+      <div class="au">${SITE.authors(p.authors)}</div>
+      <div class="ve">${p.venue}${p.award && !p.venue.includes(p.award) ? ' · ' + p.award : ''}</div>
+      <div class="links">${p.discussion.length ? `<button data-d="${p.id}">discussion ↓</button>` : ''}${SITE.links(p)}<a href="paper.html?id=${p.id}">page →</a></div>
+      <div class="disc" id="d-${p.id}"><div class="disc-inner"><p><i>${p.summary}</i></p>${p.discussion.map(x => `<p>${x}</p>`).join('')}</div></div>
+    </div></div>`;
+  }).join('') || '<p class="muted">No papers match.</p>';
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const d = document.getElementById('d-' + b.dataset.d); d.classList.toggle('open'); b.textContent = d.classList.contains('open') ? 'discussion ↑' : 'discussion ↓'; });
+  SITE.math(document.getElementById('list'));
+}
+document.getElementById('q').oninput = e => { q = e.target.value.toLowerCase(); render(); };
+renderFilters(); render();
+</script>
+</body>
+</html>

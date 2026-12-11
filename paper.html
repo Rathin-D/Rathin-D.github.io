@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper · Rathindra Nath Das</title>
+<meta name="claude:search" content="Personal academic website of a theoretical physicist working on quantum systems out of equilibrium, quantum information and geometry. Visitors browse research themes with interactive physics animations, a filterable paper list with plain-language discussions, essays, a CV with a world map of talks, and a photography gallery. Warm paper-and-ink look with a half-blue, half-sketched butterfly emblem.">
+<meta name="description" content="Rathindra Nath Das, theoretical physicist working on quantum systems out of equilibrium, quantum information and geometry. Postdoctoral researcher at the MIT Center for Theoretical Physics and the University of Würzburg.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rathindra Nath Das · Quantum dynamics, information and geometry">
+<meta property="og:description" content="Theoretical physicist at the MIT Center for Theoretical Physics and the University of Würzburg, working on quantum systems out of equilibrium, quantum information and geometry.">
+<meta property="og:image" content="https://rathin-d.github.io/assets/img/og.png">
+<meta property="og:url" content="https://rathin-d.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://rathin-d.github.io/assets/img/og.png">
+<link rel="icon" href="assets/img/butterfly.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=DM+Sans:wght@600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<script defer src="assets/vendor/katex/katex.min.js"></script>
+<script defer src="assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="papers">
+
+<div class="wrap"><div class="page-head detail" id="detail"></div></div>
+
+<script src="data/profile.js"></script>
+<script src="data/papers.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+const id = new URLSearchParams(location.search).get('id');
+const p = PAPERS.find(x => x.id === id);
+const el = document.getElementById('detail');
+if (!p) el.innerHTML = '<h1>Not found</h1><p><a href="papers.html">Back to all papers</a></p>';
+else {
+  document.title = p.title + ' · Rathindra Nath Das';
+  const ts = p.themes.map(t => [...THEMES, EARLY_THEME].find(x => x.id === t)).filter(Boolean);
+  const i = PAPERS.indexOf(p), prev = PAPERS[i - 1], next = PAPERS[i + 1];
+  el.innerHTML = `<div class="label"><a href="papers.html">← all papers</a></div>
+    <h1 style="font-size:clamp(1.9rem,4vw,2.8rem);margin-top:.4em">${p.title}</h1>
+    <div class="meta">${SITE.authors(p.authors)}</div>
+    <div class="meta italic muted">${p.venue} · ${p.year}</div>
+    <div class="paper" style="border:none;padding:10px 0;display:block"><div class="links">${SITE.links(p)}${ts.map(t => `<a href="papers.html?theme=${t.id}">${t.title}</a>`).join('')}</div></div>
+    ${p.award ? `<p class="label" style="color:var(--blue)">${p.award}</p>` : ''}
+    <div class="box"><h3>in one line</h3><p class="lead" style="margin:0">${p.summary}</p></div>
+    ${p.discussion.length ? `<div class="prose">${p.discussion.map(x => `<p>${x}</p>`).join('')}</div>` : ''}
+    <div style="display:flex;justify-content:space-between;gap:20px;margin-top:50px;font-family:var(--mono);font-size:.85rem">
+      <span>${prev ? `<a href="paper.html?id=${prev.id}">← newer</a>` : ''}</span><span>${next ? `<a href="paper.html?id=${next.id}">older →</a>` : ''}</span></div>`;
+  SITE.math(el);
+}
+</script>
+</body>
+</html>

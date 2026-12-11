@@ -1,0 +1,93 @@
+// ============================================================
+// EDIT ME — who you are, your links, research themes and news.
+// Text between backticks or quotes can be changed freely.
+// ============================================================
+
+window.PROFILE = {
+  name: "Rathindra Nath Das",
+  tagline: "Quantum dynamics, information and geometry",
+  email: "rathin@mit.edu",
+  position: "Postdoctoral researcher, MIT Center for Theoretical Physics and University of Würzburg",
+  intro: [
+    "I am a theoretical physicist working at the interface of quantum many-body physics, quantum information and gravity. My research focuses on quantum systems driven out of equilibrium, how they spread information, become chaotic and approach equilibrium, and on what quantum information reveals about the geometry of spacetime. I pursue these questions in condensed-matter and gravitational systems alike, and increasingly through machine learning, both as a tool for quantum physics and as a subject in its own right.",
+    "I am a DAAD PRIME postdoctoral fellow at the MIT Center for Theoretical Physics, a Leinweber Institute, in the group of Hong Liu, jointly with the University of Würzburg and the Würzburg-Dresden Cluster of Excellence ctd.qmat, where I did my PhD with Johanna Erdmenger.",
+  ],
+  links: [
+    { label: "Google Scholar", url: "https://scholar.google.com/citations?user=8r2fob0AAAAJ&hl=en" },
+    { label: "INSPIRE-HEP", url: "https://inspirehep.net/authors?q=Rathindra%20Nath%20Das" },
+    { label: "ORCID", url: "https://orcid.org/0000-0002-4766-7705" },
+    { label: "LinkedIn", url: "https://www.linkedin.com/in/rathindra-nath-das-phd-1a403a184/" },
+    { label: "GitHub", url: "https://github.com/Rathin-D" },
+    { label: "Email", url: "mailto:rathin@mit.edu" },
+  ],
+  // Set to true to show the Photography and travel page in the menu.
+  showPhotography: false,
+  // Put your CV as a PDF at this path. The download button appears only when the file exists.
+  cvPdf: "assets/Rathindra_Nath_Das_CV.pdf",
+};
+
+// Comments under thoughts use giscus, which stores them in GitHub Discussions.
+// Fill in repoId and categoryId from https://giscus.app once the site is on GitHub.
+window.COMMENTS = {
+  repo: "Rathin-D/Rathin-D.github.io",
+  repoId: "",
+  category: "General",
+  categoryId: "",
+};
+
+// The five lenses. "id" is used to tag papers in papers.js.
+window.THEMES = [
+  {
+    id: "chaos",
+    num: "01",
+    title: "Schrödinger's Butterfly",
+    sub: "quantum chaos",
+    short: "How do we recognise chaos when a quantum particle has no trajectory to follow?",
+    text: "Think of a ball on a billiard table. On some tables, a tiny change in how you hit the ball sends it along a completely different path. This extreme sensitivity is what physicists call chaos. A quantum particle, however, is not a little ball but a spreading wave, and it has no single path we could follow. So how can we tell whether a quantum system is chaotic? It turns out that chaos leaves subtler fingerprints, for example in the way the allowed energies of the system keep their distance from one another, and in how quickly a state spreads out. I look for these fingerprints in very different places, from waves bouncing inside triangles to models of many interacting particles and spinning strings.",
+  },
+  {
+    id: "complexity",
+    num: "02",
+    title: "Complexity as a Step Counter",
+    sub: "krylov and spread complexity",
+    short: "Build a staircase out of the directions the dynamics can reach, then count the steps a quantum state climbs.",
+    text: "Picture a quantum state as a walker at the bottom of a staircase. As time passes, the rules of the system nudge the walker upwards, and each new step stands for a pattern the state has never shown before. If the walker stays near the bottom, the motion is simple and keeps coming back to where it started. If it climbs high and spreads over many steps, the system keeps creating new structure, which is a hallmark of chaos. The average step on which the walker stands is called spread complexity, and it works like a step counter for quantum motion. I use this step counter to study systems that are being watched or are losing energy, mixtures of quantum states, and even strings and black holes.",
+  },
+  {
+    id: "time",
+    num: "03",
+    title: "Entanglement Across Time",
+    sub: "timelike entanglement",
+    short: "Entanglement usually links places. What does it mean for it to link moments?",
+    text: "We usually think of entanglement as a link between two places, two particles far apart that still behave as a single object. Quantum mechanics also allows surprisingly strong links between two moments in the life of one system, stronger than any ordinary record of the past could explain. I study how to describe these links between moments in the same language we use for links between places. They turn out to reveal how a system treats its own past, for instance whether it quickly forgets where it started, as chaotic systems do, or keeps remembering it.",
+  },
+  {
+    id: "geometry",
+    num: "04",
+    title: "Geometry from Qubits",
+    sub: "gravity and geometry through quantum information",
+    short: "Holography suggests that space itself is woven from quantum information.",
+    text: "One of the most striking ideas in modern physics is holography. It suggests that a world with gravity can be described completely by a quantum system without gravity that lives on its boundary, a little like a flat hologram that stores a three-dimensional image. If this is right, then space itself is somehow built out of quantum information. I use quantities from quantum information, such as complexity, to ask how much of this geometry they capture, from patterns of tiles in curved space to black holes. I have also worked with experimentalists who imitate curved spacetime using light travelling through an array of coupled waveguides.",
+  },
+  {
+    id: "learning",
+    num: "05",
+    title: "Teaching Machines Quantum Physics",
+    sub: "learning quantum systems",
+    short: "Can simple local learners reconstruct and protect large quantum devices?",
+    text: "Today's quantum devices contain hundreds of qubits. Working out which state such a device is in, or keeping its information safe from errors, quickly becomes too much for one central computer. I explore a different strategy in which many small learners each look at only a small neighbourhood of the device, much like ants that build a nest without any blueprint. Working together, they can reconstruct the full quantum state or correct errors as they appear, and the same simple rule keeps working as the device grows larger.",
+  },
+];
+
+// News on the home page. Newest first. Keep each item to one or two lines.
+window.NEWS = [
+  { date: "Nov 2026", text: "Talk “Complexity beyond unitary evolution” at the <i>Open Quantum Universe</i> workshop at Penn State." },
+  { date: "2026", text: "Two new papers under review, on <a href='paper.html?id=sqst'>stigmergic quantum state tomography</a> and on <a href='paper.html?id=qec'>quantum error correction with a learned local rule</a>." },
+  { date: "Oct 2026", text: "New paper on <a href='paper.html?id=lg'>exact operator bounds on Leggett–Garg violations</a>." },
+  { date: "Aug 2026", text: "My journal club piece <a href='paper.html?id=nrp'>Complexity from minimal state spreading</a> appeared in Nature Reviews Physics." },
+  { date: "Jun 2026", text: "Co-organised <i>Quantum Thermalization, Hydrodynamics and Gravity</i> at the Yukawa Institute, Kyoto University." },
+  { date: "Jun 2026", text: "Our photonic experiment <a href='paper.html?id=hyperbolic-exp'>observing hyperbolic spacetime dynamics</a> is on arXiv." },
+  { date: "Jan 2026", text: "<a href='paper.html?id=purification'>Krylov complexity of purification</a> published in Physical Review Letters." },
+  { date: "Nov 2025", text: "Started as a DAAD PRIME postdoctoral fellow at MIT and the University of Würzburg." },
+  { date: "Aug 2025", text: "Completed my PhD at the University of Würzburg." },
+];

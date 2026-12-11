@@ -1,0 +1,4 @@
+# The site is not listed in search engines for now.
+# To make it searchable, delete these two lines and the robots meta tags in the HTML files.
+User-agent: *
+Disallow: /

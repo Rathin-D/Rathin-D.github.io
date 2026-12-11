@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV · Rathindra Nath Das</title>
+<meta name="claude:search" content="Personal academic website of a theoretical physicist working on quantum systems out of equilibrium, quantum information and geometry. Visitors browse research themes with interactive physics animations, a filterable paper list with plain-language discussions, essays, a CV with a world map of talks, and a photography gallery. Warm paper-and-ink look with a half-blue, half-sketched butterfly emblem.">
+<meta name="description" content="Rathindra Nath Das, theoretical physicist working on quantum systems out of equilibrium, quantum information and geometry. Postdoctoral researcher at the MIT Center for Theoretical Physics and the University of Würzburg.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rathindra Nath Das · Quantum dynamics, information and geometry">
+<meta property="og:description" content="Theoretical physicist at the MIT Center for Theoretical Physics and the University of Würzburg, working on quantum systems out of equilibrium, quantum information and geometry.">
+<meta property="og:image" content="https://rathin-d.github.io/assets/img/og.png">
+<meta property="og:url" content="https://rathin-d.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://rathin-d.github.io/assets/img/og.png">
+<link rel="icon" href="assets/img/butterfly.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=DM+Sans:wght@600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="cv">
+
+<div class="page-head"><div class="wrap">
+  <div class="label">curriculum vitae</div>
+  <h1>CV</h1>
+  <p class="lead" id="pos"></p>
+  <a class="btn blue" id="cv-pdf" href="#" style="display:none" target="_blank" rel="noopener">Download CV as PDF</a>
+</div></div>
+<div class="wrap" id="cv"></div>
+
+<script src="data/profile.js"></script>
+<script src="data/papers.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="data/cv.js"></script>
+<script src="assets/vendor/d3.min.js"></script>
+<script src="assets/vendor/topojson-client.min.js"></script>
+<script>
+document.getElementById('pos').textContent = PROFILE.position;
+if (PROFILE.cvPdf) fetch(PROFILE.cvPdf, { method: 'HEAD' }).then(r => { if (r.ok) { const a = document.getElementById('cv-pdf'); a.href = PROFILE.cvPdf; a.style.display = 'inline-block'; } }).catch(() => {});
+const item = x => `<div class="cv-item"><div class="what">${x.what}</div><div class="when">${x.when || ''}</div>${x.where || x.detail ? `<div class="detail-line">${x.where || x.detail}</div>` : ''}</div>`;
+const sec = (h, inner) => `<div class="cv-sec reveal in"><h2>${h}</h2><div>${inner}</div></div>`;
+const talks = CV.talks;
+const nT = talks.filter(t => t.kind === 'talk').length, nP = talks.length - nT;
+const cities = new Set(talks.filter(t => t.city).map(t => t.city));
+document.getElementById('cv').innerHTML =
+  sec('Positions', CV.positions.map(item).join('')) +
+  sec('Education', CV.education.map(item).join('')) +
+  sec('Fellowships', CV.fellowships.map(item).join('')) +
+  sec('Grants', CV.grants.map(item).join('')) +
+  sec('Awards', CV.awards.map(item).join('')) +
+  sec('Conferences organised', CV.organised.map(item).join('')) +
+  sec('Talks and posters', `<p class="muted">${nT} talks and ${nP} posters in ${cities.size} cities. Hover over a dot or a talk. Scroll, pinch or use the buttons to zoom, and drag to move.</p><div class="map-tools"><button class="chip" id="z-in">zoom in</button><button class="chip" id="z-out">zoom out</button><button class="chip" id="z-eu">Europe</button><button class="chip" id="z-us">North America</button><button class="chip" id="z-as">Asia</button><button class="chip" id="z-all">whole world</button></div><svg id="map" viewBox="0 0 960 470"></svg><div class="map-tip" id="tip">&nbsp;</div>` +
+    talks.map((t, i) => `<div class="talk" data-i="${i}"><span class="when">${t.date}</span><span><span class="ti">${t.title}</span><span class="kind">${t.kind}</span><br><span class="muted">${t.venue}</span></span></div>`).join('')) +
+  sec('Research visits', CV.visits.map(item).join('')) +
+  sec('Teaching and mentoring', CV.teaching.map(item).join('')) +
+  sec('Service and outreach', CV.service.map(item).join('')) +
+  sec('Publications', `<p><a href="papers.html">All ${PAPERS.length} papers, with short discussions →</a></p>`);
+
+// world map of talks, with zoom and pan
+const svg = d3.select('#map'), proj = d3.geoNaturalEarth1().scale(175).translate([470, 250]), path = d3.geoPath(proj);
+const G = svg.append('g');
+let K = 1;
+const zoom = d3.zoom().scaleExtent([1, 14]).translateExtent([[0, 0], [960, 470]]).on('zoom', e => {
+  K = e.transform.k; G.attr('transform', e.transform);
+  G.selectAll('.dot').attr('r', function () { return (+this.dataset.r) / Math.pow(K, 0.8); }).style('stroke-width', 1 / K);
+  G.selectAll('.arc').style('stroke-width', 1 / K);
+  G.selectAll('.land').style('stroke-width', 0.5 / K);
+  G.selectAll('.map-label').style('display', function () { return K >= 2.2 && Math.sqrt(+this.dataset.a) * K > 60 ? null : 'none'; })
+    .style('font-size', (11 / K) + 'px').style('stroke-width', (2.5 / K) + 'px');
+});
+svg.call(zoom);
+const goTo = (lon, lat, k) => { const [x, y] = proj([lon, lat]); svg.transition().duration(750).call(zoom.transform, d3.zoomIdentity.translate(480 - k * x, 235 - k * y).scale(k)); };
+document.getElementById('z-in').onclick = () => svg.transition().duration(400).call(zoom.scaleBy, 1.8);
+document.getElementById('z-out').onclick = () => svg.transition().duration(400).call(zoom.scaleBy, 1 / 1.8);
+document.getElementById('z-eu').onclick = () => goTo(11, 49.5, 5.5);
+document.getElementById('z-us').onclick = () => goTo(-95, 40, 2.6);
+document.getElementById('z-as').onclick = () => goTo(100, 30, 2.4);
+document.getElementById('z-all').onclick = () => svg.transition().duration(750).call(zoom.transform, d3.zoomIdentity);
+fetch('assets/vendor/countries-110m.json').then(r => r.json()).then(w => {
+  const feats = topojson.feature(w, w.objects.countries).features;
+  G.append('g').selectAll('path').data(feats).join('path').attr('class', 'land').attr('d', path);
+  const LG = G.append('g');
+  const byCity = d3.groups(talks.map((t, i) => ({...t, i})).filter(t => t.lat != null), t => t.city);
+  const home = proj([9.95, 49.79]);
+  byCity.forEach(([city, ts]) => {
+    const [x, y] = proj([ts[0].lon, ts[0].lat]);
+    const mx = (x + home[0]) / 2, my = Math.min(y, home[1]) - Math.hypot(x - home[0], y - home[1]) * 0.25;
+    G.append('path').attr('class', 'arc').attr('d', `M${home[0]},${home[1]} Q${mx},${my} ${x},${y}`);
+  });
+  // country names, shown only once zoomed in far enough for them to fit
+  feats.forEach(f => {
+    const a = path.area(f), c = path.centroid(f);
+    if (!f.properties.name || !isFinite(c[0]) || a < 1) return;
+    LG.append('text').attr('class', 'map-label').attr('x', c[0]).attr('y', c[1]).attr('data-a', a).style('display', 'none').text(f.properties.name);
+  });
+  byCity.forEach(([city, ts]) => {
+    const [x, y] = proj([ts[0].lon, ts[0].lat]);
+    const r = 3.5 + 1.6 * Math.sqrt(ts.length);
+    G.append('circle').attr('class', 'dot').attr('cx', x).attr('cy', y).attr('r', r).attr('data-r', r).attr('data-city', city)
+      .on('mouseenter', function () { tip.textContent = `${city} · ${ts.length} ${ts.length > 1 ? 'events' : 'event'} · click to see ${ts.length > 1 ? 'them' : 'it'}`; this.classList.add('hl'); document.querySelectorAll('.talk').forEach(el => el.classList.toggle('hl', talks[+el.dataset.i].city === city)); })
+      .on('mouseleave', function () { tip.innerHTML = '&nbsp;'; this.classList.remove('hl'); document.querySelectorAll('.talk.hl').forEach(el => el.classList.remove('hl')); })
+      .on('click', () => {
+        const els = [...document.querySelectorAll('.talk')].filter(el => talks[+el.dataset.i].city === city);
+        if (!els.length) return;
+        els[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        els.forEach(el => { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); });
+      })
+      .style('cursor', 'pointer');
+  });
+});
+const tip = document.getElementById('tip');
+document.querySelectorAll('.talk').forEach(el => {
+  el.onmouseenter = () => { const c = talks[+el.dataset.i].city; document.querySelectorAll('#map .dot').forEach(d => { const on = d.dataset.city === c; d.classList.toggle('hl', on); d.setAttribute('r', (on ? 10 : +d.dataset.r) / Math.pow(K, 0.8)); }); tip.textContent = c || ''; };
+  el.onmouseleave = () => { document.querySelectorAll('#map .dot').forEach(d => { d.classList.remove('hl'); d.setAttribute('r', (+d.dataset.r) / Math.pow(K, 0.8)); }); tip.innerHTML = '&nbsp;'; };
+});
+</script>
+</body>
+</html>

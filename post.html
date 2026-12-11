@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thought · Rathindra Nath Das</title>
+<meta name="claude:search" content="Personal academic website of a theoretical physicist working on quantum systems out of equilibrium, quantum information and geometry. Visitors browse research themes with interactive physics animations, a filterable paper list with plain-language discussions, essays, a CV with a world map of talks, and a photography gallery. Warm paper-and-ink look with a half-blue, half-sketched butterfly emblem.">
+<meta name="description" content="Rathindra Nath Das, theoretical physicist working on quantum systems out of equilibrium, quantum information and geometry. Postdoctoral researcher at the MIT Center for Theoretical Physics and the University of Würzburg.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rathindra Nath Das · Quantum dynamics, information and geometry">
+<meta property="og:description" content="Theoretical physicist at the MIT Center for Theoretical Physics and the University of Würzburg, working on quantum systems out of equilibrium, quantum information and geometry.">
+<meta property="og:image" content="https://rathin-d.github.io/assets/img/og.png">
+<meta property="og:url" content="https://rathin-d.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://rathin-d.github.io/assets/img/og.png">
+<link rel="icon" href="assets/img/butterfly.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=DM+Sans:wght@600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<script defer src="assets/vendor/katex/katex.min.js"></script>
+<script defer src="assets/vendor/katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="thoughts">
+
+<div class="wrap"><div class="page-head"><div class="label"><a href="thoughts.html">← all thoughts</a> · <span id="date"></span></div><h1 id="title"></h1></div>
+<article class="prose" id="body"><p class="muted">Loading…</p></article>
+<section class="prose" style="padding:56px 0 0;border-top:1px solid var(--line);margin-top:56px"><h2 style="margin-top:0">Comments</h2><p class="muted" style="font-size:1rem">Thoughts, objections and ideas are very welcome.</p><div id="comments"></div></section></div>
+
+<script src="data/profile.js"></script>
+<script src="data/papers.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="data/thoughts.js"></script>
+<script src="assets/vendor/marked.min.js"></script>
+<script>
+const t = THOUGHTS.find(x => x.id === new URLSearchParams(location.search).get('id')) || THOUGHTS[0];
+document.title = t.title + ' · Rathindra Nath Das';
+document.getElementById('title').textContent = t.title;
+document.getElementById('date').textContent = t.date;
+(function () {
+  const C = window.COMMENTS, box = document.getElementById('comments');
+  if (!C || !C.repoId || !C.categoryId || location.hostname.endsWith('claude.ai') || location.hostname === 'localhost') {
+    box.innerHTML = '<p class="muted" style="font-size:.95rem">Comments will appear here once the site is live on GitHub.</p>'; return;
+  }
+  const g = document.createElement('script');
+  g.src = 'https://giscus.app/client.js'; g.async = true; g.crossOrigin = 'anonymous';
+  Object.entries({ repo: C.repo, 'repo-id': C.repoId, category: C.category, 'category-id': C.categoryId, mapping: 'specific', term: t.id, strict: '1', 'reactions-enabled': '1', 'emit-metadata': '0', 'input-position': 'top', theme: 'light', lang: 'en', loading: 'lazy' }).forEach(([k, v]) => g.setAttribute('data-' + k, v));
+  box.appendChild(g);
+})();
+fetch(t.file).then(r => r.text()).then(md => {
+  // protect LaTeX from the Markdown parser, then restore it
+  const keep = []; md = md.replace(/\$\$[\s\S]+?\$\$|\$[^$\n]+?\$/g, m => { keep.push(m); return '@@M' + (keep.length - 1) + '@@'; });
+  let html = marked.parse(md).replace(/@@M(\d+)@@/g, (_, i) => keep[i]);
+  const b = document.getElementById('body'); b.innerHTML = html;
+  const go = () => window.renderMathInElement ? SITE.math(b) : setTimeout(go, 100); go();
+});
+</script>
+</body>
+</html>

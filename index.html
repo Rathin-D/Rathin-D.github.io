@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rathindra Nath Das · Quantum dynamics, information and geometry</title>
+<meta name="claude:search" content="Personal academic website of a theoretical physicist working on quantum systems out of equilibrium, quantum information and geometry. Visitors browse research themes with interactive physics animations, a filterable paper list with plain-language discussions, essays, a CV with a world map of talks, and a photography gallery. Warm paper-and-ink look with a half-blue, half-sketched butterfly emblem.">
+<meta name="description" content="Rathindra Nath Das, theoretical physicist working on quantum systems out of equilibrium, quantum information and geometry. Postdoctoral researcher at the MIT Center for Theoretical Physics and the University of Würzburg.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rathindra Nath Das · Quantum dynamics, information and geometry">
+<meta property="og:description" content="Theoretical physicist at the MIT Center for Theoretical Physics and the University of Würzburg, working on quantum systems out of equilibrium, quantum information and geometry.">
+<meta property="og:image" content="https://rathin-d.github.io/assets/img/og.png">
+<meta property="og:url" content="https://rathin-d.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://rathin-d.github.io/assets/img/og.png">
+<link rel="artifact-thumbnail" href="assets/img/og.png">
+<link rel="icon" href="assets/img/butterfly.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=DM+Sans:wght@600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="home">
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="portrait-row">
+        <img class="portrait" src="assets/img/portrait.jpg" alt="Portrait of Rathindra Nath Das">
+        <div class="label" style="text-transform:none">Theoretical physicist<br>MIT Center for Theoretical Physics<br>Universität Würzburg</div>
+      </div>
+      <div id="hero-name-area" style="padding:6px 0"><h1 id="hero-name">Rathindra Nath Das</h1></div>
+      <div class="tag" id="hero-tag"></div>
+      <div id="hero-intro"></div>
+      <div class="btn-row">
+        <a class="btn blue" href="research.html">Explore the research</a>
+        <a class="btn" href="papers.html">Papers</a>
+        <a class="btn" href="cv.html">CV</a>
+      </div>
+    </div>
+    <div class="hero-stage" id="stage"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head reveal"><h2>Research threads</h2><a href="research.html">all research →</a></div>
+    <p class="lead reveal" style="max-width:46em">My work moves between condensed matter, gravity and machine learning. These are the threads I keep returning to, each with its own questions and its own set of tools.</p>
+    <div class="theme-grid" id="themes" style="margin-top:34px"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap two-col">
+    <div class="reveal">
+      <div class="section-head"><h2>Recent events</h2></div>
+      <ul class="news" id="news"></ul>
+    </div>
+    <div class="reveal">
+      <div class="section-head"><h2>Latest thoughts</h2><a href="thoughts.html">all thoughts →</a></div>
+      <div id="latest-thought"></div>
+      <div class="section-head" style="margin-top:46px"><h2>Selected papers</h2><a href="papers.html">all papers →</a></div>
+      <div id="selected"></div>
+    </div>
+  </div>
+</section>
+
+<script src="data/profile.js"></script>
+<script src="data/papers.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="data/thoughts.js"></script>
+<script src="assets/js/viz.js"></script>
+<script>
+const P = PROFILE;
+document.getElementById('hero-tag').textContent = P.tagline;
+document.getElementById('hero-intro').innerHTML = P.intro.map(p => `<p>${p}</p>`).join('');
+VIZ.butterfly(document.getElementById('stage'));
+VIZ.scatterName(document.getElementById('hero-name'), document.getElementById('hero-name-area'));
+document.getElementById('themes').innerHTML = THEMES.map(t => `
+  <a class="theme-card reveal" href="research.html#${t.id}">
+    <div class="num">${t.num}</div><h3>${t.title}</h3><div class="sub">${t.sub}</div><p>${t.short}</p>
+  </a>`).join('');
+document.getElementById('news').innerHTML = NEWS.slice(0, 6).map(n => `<li><span class="date">${n.date}</span><span>${n.text}</span></li>`).join('');
+document.getElementById('latest-thought').innerHTML = THOUGHTS.slice(0, 2).map(th => `<div style="margin-bottom:18px"><a href="post.html?id=${th.id}" style="font-family:var(--serif-display);font-size:1.35rem;color:var(--ink)">${th.title}</a><p class="muted" style="margin-top:6px">${th.teaser}</p></div>`).join('');
+const sel = ['nrp','lg','weak-chaos-n4','purification','billiards'];
+document.getElementById('selected').innerHTML = sel.map(id => PAPERS.find(p => p.id === id)).map(p => `
+  <div style="padding:10px 0;border-bottom:1px dashed var(--line)"><a href="paper.html?id=${p.id}" style="font-family:var(--serif-display);font-size:1.08rem;color:var(--ink)">${p.title}</a><div class="muted" style="font-size:.9rem;font-style:italic">${p.venue}</div></div>`).join('');
+document.querySelectorAll('.reveal').forEach(el => new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); o.disconnect(); } }), {threshold: .08}).observe(el));
+</script>
+</body>
+</html>

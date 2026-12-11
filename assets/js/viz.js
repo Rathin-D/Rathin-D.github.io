@@ -1,0 +1,549 @@
+// Animations: the quantum butterfly, the triangular billiard, the Krylov
+// step counter, and the scattering name. Each is self-contained.
+window.VIZ = {};
+
+const DPR = () => Math.min(2, window.devicePixelRatio || 1);
+function fitCanvas(c) {
+  const r = c.getBoundingClientRect();
+  c.width = Math.round(r.width * DPR());
+  c.height = Math.round(r.height * DPR());
+  const x = c.getContext("2d");
+  x.setTransform(DPR(), 0, 0, DPR(), 0, 0);
+  return { x, w: r.width, h: r.height };
+}
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ------------------------------------------------------------------
+   1. Quantum butterfly. Half alive, half sketched, in superposition.
+   Its antennae continue as two vibrating strings. Every downstroke
+   sends out a ripple and a puff of particles that feed a growing
+   tornado. Clicking measures the butterfly and collapses its ghosts.
+------------------------------------------------------------------ */
+VIZ.butterfly = function (stage) {
+  const IMG = "assets/img/butterfly.webp";
+  const BODY = 0.508;
+  const canvas = document.createElement("canvas");
+  stage.appendChild(canvas);
+
+  function makeBF(cls) {
+    const el = document.createElement("div");
+    el.className = "qb " + cls;
+    el.innerHTML = `<div class="body-wrap"><div class="half left" style="background-image:url(${IMG})"></div><div class="half right" style="background-image:url(${IMG})"></div></div>`;
+    stage.appendChild(el);
+    return { el, L: el.querySelector(".left"), R: el.querySelector(".right") };
+  }
+  const ghosts = [makeBF("g1"), makeBF("g2")];
+  ghosts.forEach((g) => (g.el.style.opacity = 0.12));
+  const main = makeBF("main");
+
+  const caption = document.createElement("div");
+  caption.className = "hero-caption";
+  caption.textContent = "click to measure the butterfly";
+  stage.appendChild(caption);
+
+  let ctx, W, H;
+  const resize = () => ({ x: ctx, w: W, h: H } = fitCanvas(canvas));
+  resize();
+  window.addEventListener("resize", resize);
+
+  let t = 0, phase = 0, speed = 1, hover = false, lastDown = false;
+  let collapse = 0; // 1 right after a measurement, decays to 0
+  const ripples = [], puffs = [];
+  const tor = [];
+  let energy = 0.45; // tornado strength 0..1
+  const KETS = ["|0⟩", "|1⟩", "|+⟩", "|−⟩", "⟨ψ|", "|ψ⟩", "⟨0|", "⟨1|", "|↑⟩", "|↓⟩", "|Φ⁺⟩", "⟨φ|ψ⟩"];
+  const kets = KETS.concat(KETS.slice(0, 6)).map((txt, i) => ({ txt, h: Math.random(), th: Math.random() * 6.283, s: 0.5 + Math.random() * 0.5, j: 0.15 + 0.85 * (i / 18) }));
+  for (let i = 0; i < 950; i++) tor.push({ h: Math.random(), th: Math.random() * 6.283, s: 0.6 + Math.random() * 0.8, j: Math.random() });
+
+  stage.addEventListener("mouseenter", () => (hover = true));
+  stage.addEventListener("mouseleave", () => (hover = false));
+  let measured = 0, floor = 0.25, frozenPhase = 0; // seconds left in the measured state
+  stage.addEventListener("click", () => {
+    if (measured > 0) return;
+    measured = 2.8; collapse = 1; frozenPhase = phase;
+    puffs.length = 0;
+    // a measurement keeps two or three random kets, different each time
+    kets.forEach((k) => (k.keep = false));
+    let pool = kets.filter((k) => k.j <= energy && k.h > 0.15 && k.h < 0.85);
+    if (pool.length < 2) pool = kets.filter((k) => k.h > 0.15 && k.h < 0.85);
+    if (pool.length < 2) pool = kets.slice();
+    const n = 2 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < n && pool.length; i++) pool.splice(Math.floor(Math.random() * pool.length), 1)[0].keep = true;
+    caption.textContent = "measured. one definite butterfly, and only a few states survive";
+  });
+
+  function bfBox() {
+    const r = main.el.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.width * 594 / 640 };
+  }
+
+  function frame() {
+    const dt = 0.016;
+    speed += ((hover ? 1.9 : 1) - speed) * 0.05;
+    t += dt;
+    if (measured > 0) {
+      measured -= dt;
+      // ease the wings to fully open and hold them there
+      const target = Math.round(frozenPhase / (2 * Math.PI)) * 2 * Math.PI;
+      frozenPhase += (target - frozenPhase) * 0.12;
+      phase = frozenPhase;
+      collapse = 1;
+      energy *= 0.94;
+      floor = 0;
+      if (measured <= 0) { caption.textContent = "click to measure the butterfly"; collapse = 0.999; kets.forEach((k) => (k.keep = false)); }
+    } else {
+      phase += dt * 2.6 * speed;
+      floor = Math.min(0.25, floor + 0.0006);
+    }
+    const flap = 0.5 - 0.5 * Math.cos(phase); // 0 open .. 1 closed
+    const ang = 8 + 62 * flap;
+    main.L.style.transform = `rotateY(${ang}deg)`;
+    main.R.style.transform = `rotateY(${-ang}deg)`;
+
+    // ghosts: shifted copies whose positions oscillate (superposition)
+    if (measured <= 0) collapse *= 0.985;
+    const spread = (1 - collapse) * 1;
+    ghosts.forEach((g, i) => {
+      const sgn = i ? 1 : -1;
+      const ph = phase + sgn * 0.9;
+      const a = 8 + 62 * (0.5 - 0.5 * Math.cos(ph));
+      g.L.style.transform = `rotateY(${a}deg)`;
+      g.R.style.transform = `rotateY(${-a}deg)`;
+      const dx = sgn * (26 + 10 * Math.sin(t * 0.7 + i)) * spread;
+      const dy = (12 * Math.cos(t * 0.9 + i * 2)) * spread;
+      g.el.style.transform = `translate(${dx}px, calc(-50% + ${dy}px))`;
+      g.el.style.opacity = (0.12 * spread).toFixed(3);
+    });
+    const bob = measured > 0 ? 0 : 8 * Math.sin(t * 1.3);
+    main.el.style.transform = `translateY(calc(-50% + ${bob}px))`;
+
+    const B = bfBox();
+    const bx = B.x + B.w * BODY, by = B.y + B.h * 0.45 + bob;
+
+    // downstroke: emit a ripple and a puff toward the tornado
+    const down = flap > 0.92;
+    if (down && !lastDown && !reduceMotion && measured <= 0) {
+      ripples.push({ x: bx, y: by, r: B.w * 0.3, a: 0.35 });
+      for (let k = 0; k < 14; k++) puffs.push({ x: bx + B.w * 0.25, y: by + (Math.random() - 0.5) * B.h * 0.5, vx: 1.2 + Math.random() * 1.6, vy: (Math.random() - 0.5) * 0.6, life: 1 });
+      energy = Math.min(1, energy + 0.035 * speed);
+    }
+    lastDown = down;
+    if (measured <= 0) energy = Math.max(floor, energy * 0.9993);
+
+    ctx.clearRect(0, 0, W, H);
+
+    // ripples: interfering rings, like a wavefunction leaving the wings
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const r = ripples[i];
+      r.r += 1.8; r.a *= 0.975;
+      for (let k = 0; k < 3; k++) {
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.r + k * 9, -0.9, 0.9);
+        ctx.strokeStyle = `rgba(31,95,191,${(r.a * (1 - k * 0.3)).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      if (r.a < 0.01) ripples.splice(i, 1);
+    }
+
+    // tornado on the right, its strength grows with the flapping
+    const cx = W * 0.84, base = H * 0.9, top = H * 0.08, HH = base - top;
+    const E = energy;
+    for (const p of tor) {
+      p.th += (0.03 + 0.06 * (1 - p.h)) * p.s * (0.2 + E);
+      p.h += 0.0012 * p.s * (0.2 + E);
+      if (p.h > 1) p.h = 0;
+      if (p.j > E) continue;
+      const r = (5 + 125 * Math.pow(p.h, 1.7)) * (0.45 + 0.55 * E) * (W < 600 ? 0.55 : 1);
+      const sway = 18 * Math.sin(t * 0.8 + p.h * 3) * p.h;
+      const x = cx + r * Math.cos(p.th) + sway;
+      const y = base - p.h * HH * (0.55 + 0.45 * E) + r * 0.18 * Math.sin(p.th);
+      const front = 0.5 + 0.5 * Math.sin(p.th);
+      ctx.fillStyle = `rgba(${front > 0.5 ? "31,95,191" : "26,26,26"},${(0.12 + 0.5 * front * E).toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(x, y, 0.7 + 1.5 * front, 0, 7); ctx.fill();
+    }
+    // qubits caught in the funnel, as kets and bras
+    for (const k of kets) {
+      if (!k.keep) {
+        k.th += (0.025 + 0.04 * (1 - k.h)) * k.s * (0.2 + E);
+        k.h += 0.0009 * k.s * (0.2 + E);
+        if (k.h > 1) { k.h = 0; k.th = Math.random() * 6.283; }
+        if (k.j > E) continue;
+      } else {
+        if (k.r0 === undefined) { k.r0 = (5 + 125 * Math.pow(k.h, 1.7)) * (0.45 + 0.55 * Math.max(E, 0.4)) * (W < 600 ? 0.55 : 1); k.y0 = base - k.h * HH * (0.55 + 0.45 * Math.max(E, 0.4)); }
+        const x = cx + k.r0 * Math.cos(k.th), y = k.y0;
+        ctx.font = `italic 22px "Source Serif 4", Georgia, serif`;
+        ctx.fillStyle = "rgba(31,95,191,0.95)";
+        ctx.fillText(k.txt, x - 14, y);
+        continue;
+      }
+      k.r0 = undefined;
+      const r = (5 + 125 * Math.pow(k.h, 1.7)) * (0.45 + 0.55 * E) * (W < 600 ? 0.55 : 1);
+      const x = cx + r * Math.cos(k.th) + 18 * Math.sin(t * 0.8 + k.h * 3) * k.h;
+      const y = base - k.h * HH * (0.55 + 0.45 * E) + r * 0.18 * Math.sin(k.th);
+      const front = 0.5 + 0.5 * Math.sin(k.th);
+      const fade = Math.min(1, k.h * 8) * Math.min(1, (1 - k.h) * 6);
+      ctx.font = `italic ${Math.round(10 + 7 * front)}px "Source Serif 4", Georgia, serif`;
+      ctx.fillStyle = `rgba(${front > 0.5 ? "18,62,133" : "26,26,26"},${((0.3 + 0.7 * front) * fade * Math.min(1, 0.3 + E * 2)).toFixed(3)})`;
+      ctx.fillText(k.txt, x - 10, y);
+    }
+    // ground swirl
+    ctx.strokeStyle = `rgba(26,26,26,${(0.08 + 0.12 * E).toFixed(3)})`; ctx.lineWidth = 1;
+    for (let k = 1; k <= 3; k++) { ctx.beginPath(); ctx.ellipse(cx, base + 4, 14 * k * (0.5 + E), 3.5 * k * (0.5 + E), 0, 0, 7); ctx.stroke(); }
+    // puffs drifting from the butterfly into the funnel
+    for (let i = puffs.length - 1; i >= 0; i--) {
+      const p = puffs[i];
+      const ax = (cx - p.x) * 0.0009, ay = (base - 40 - p.y) * 0.0006;
+      p.vx += ax; p.vy += ay; p.x += p.vx; p.y += p.vy; p.life -= 0.006;
+      ctx.fillStyle = `rgba(31,95,191,${(0.5 * p.life).toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 1.6, 0, 7); ctx.fill();
+      if (p.life <= 0 || p.x > cx + 40) puffs.splice(i, 1);
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+};
+
+/* ------------------------------------------------------------------
+   2. Triangular billiard. A ball bouncing in a triangle whose corners
+   can be dragged. The path either repeats or fills the table.
+------------------------------------------------------------------ */
+VIZ.billiard = function (canvas, readout) {
+  let ctx, W, H, P, p, v, n = 0, drag = -1;
+  function reset(keep) {
+    ({ x: ctx, w: W, h: H } = fitCanvas(canvas));
+    if (!keep) P = [[W * 0.08, H * 0.82], [W * 0.92, H * 0.82], [W * 0.31, H * 0.18]];
+    const c = [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3];
+    p = c.slice(); const a = 0.7137; v = [Math.cos(a), -Math.sin(a)]; n = 0;
+    ctx.clearRect(0, 0, W, H); outline(); info();
+  }
+  const side = (a, b, q) => (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]);
+  function outline() {
+    ctx.strokeStyle = "#1A1A1A"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(...P[0]); ctx.lineTo(...P[1]); ctx.lineTo(...P[2]); ctx.closePath(); ctx.stroke();
+    ctx.fillStyle = "#1A1A1A"; P.forEach((q) => { ctx.beginPath(); ctx.arc(q[0], q[1], 4, 0, 7); ctx.fill(); });
+  }
+  function angles() {
+    return P.map((a, i) => {
+      const b = P[(i + 1) % 3], c = P[(i + 2) % 3];
+      const u = [b[0] - a[0], b[1] - a[1]], w = [c[0] - a[0], c[1] - a[1]];
+      return Math.acos((u[0] * w[0] + u[1] * w[1]) / Math.hypot(...u) / Math.hypot(...w));
+    });
+  }
+  function info() {
+    if (!readout) return;
+    readout.innerHTML = "angles <b>" + angles().map((x) => ((x * 180) / Math.PI).toFixed(1) + "°").join(" · ") + "</b>";
+  }
+  function step() {
+    if (drag < 0) {
+      const s0 = side(P[0], P[1], P[2]) > 0 ? 1 : -1;
+      ctx.strokeStyle = "rgba(31,95,191,0.16)"; ctx.lineWidth = 1;
+      for (let k = 0; k < 8; k++) {
+        let q = [p[0] + v[0] * 2, p[1] + v[1] * 2];
+        for (let i = 0; i < 3; i++) {
+          const a = P[i], b = P[(i + 1) % 3];
+          if (side(a, b, q) * s0 < 0) {
+            const ex = b[0] - a[0], ey = b[1] - a[1], L = Math.hypot(ex, ey), nx = -ey / L, ny = ex / L, d = v[0] * nx + v[1] * ny;
+            v = [v[0] - 2 * d * nx, v[1] - 2 * d * ny];
+            q = [p[0] + v[0] * 2, p[1] + v[1] * 2];
+          }
+        }
+        ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.stroke(); p = q; n++;
+      }
+      if (n > 24000) { ctx.clearRect(0, 0, W, H); outline(); n = 0; }
+    }
+    requestAnimationFrame(step);
+  }
+  const pos = (e) => { const r = canvas.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return [t.clientX - r.left, t.clientY - r.top]; };
+  const down = (e) => { const q = pos(e); drag = P.findIndex((a) => Math.hypot(a[0] - q[0], a[1] - q[1]) < 22); if (drag >= 0) e.preventDefault(); };
+  const move = (e) => { if (drag < 0) return; const q = pos(e); P[drag] = [Math.max(6, Math.min(W - 6, q[0])), Math.max(6, Math.min(H - 6, q[1]))]; ctx.clearRect(0, 0, W, H); outline(); info(); e.preventDefault(); };
+  const up = () => { if (drag >= 0) { drag = -1; reset(true); } };
+  canvas.addEventListener("mousedown", down); canvas.addEventListener("touchstart", down, { passive: false });
+  window.addEventListener("mousemove", move); window.addEventListener("touchmove", move, { passive: false });
+  window.addEventListener("mouseup", up); window.addEventListener("touchend", up);
+  window.addEventListener("resize", () => reset());
+  reset(); step();
+};
+
+/* ------------------------------------------------------------------
+   3. Krylov step counter. A state starts on step 0 and spreads up the
+   staircase. Lanczos coefficients b_n grow and then plateau (chaotic)
+   or stay flat on a short chain (regular, with returns).
+------------------------------------------------------------------ */
+VIZ.stepCounter = function (canvas, readout, buttons) {
+  // A schematic walker on the Krylov staircase. In the chaotic case the
+  // state climbs, overshoots and settles on a plateau (ramp, peak, slope,
+  // plateau). In the regular case it climbs and keeps coming back.
+  let ctx, W, H, mode = "chaotic", t = 0;
+  const N = 32, T = 13, SPEED = 0.0165;
+  const COL = { chaotic: [31, 95, 191], regular: [194, 65, 12] };
+  const rgba = (k, a) => `rgba(${COL[k].join(",")},${a})`;
+  function dist(m, s, u) {
+    const p = new Float64Array(N); let z = 0;
+    for (let n = 0; n < N; n++) { p[n] = Math.exp(-((n - m) ** 2) / (2 * s * s)); z += p[n]; }
+    for (let n = 0; n < N; n++) p[n] = (1 - u) * p[n] / z + u / N;
+    return p;
+  }
+  const model = {
+    chaotic: (t) => dist((N - 1) * (1 - Math.exp(-((t / 2.3) ** 2))), 1.2 + 1.6 * t, 1 / (1 + Math.exp(-(t - 4.6) / 0.75))),
+    regular: (t) => { const c = 0.5 - 0.5 * Math.cos(1.05 * t); return dist((N - 1) * 0.72 * c + 1.2 * (1 - Math.exp(-t / 3)), 1.3 + 2.2 * c, 0.03); },
+  };
+  const mean = (p) => p.reduce((a, v, n) => a + n * v, 0);
+  const curves = {};
+  for (const k of ["chaotic", "regular"]) { curves[k] = []; for (let s = 0; s <= T; s += 0.05) curves[k].push(mean(model[k](s))); }
+  function draw() {
+    t += SPEED;
+    if (t > T) t = 0;
+    const p = model[mode](t);
+    ctx.clearRect(0, 0, W, H);
+    // staircase
+    const left = 20, right = W - 20, bottom = H - 22, stairTop = H * 0.5;
+    const sw = (right - left) / N, sh = (bottom - stairTop) / N;
+    for (let i = 0; i < N; i++) {
+      const x0 = left + i * sw, y0 = bottom - i * sh;
+      ctx.fillStyle = "#F4F2EC"; ctx.fillRect(x0, y0, sw, bottom - y0);
+      ctx.strokeStyle = "#1A1A1A"; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + sw, y0); ctx.lineTo(x0 + sw, y0 - sh); ctx.stroke();
+      const hgt = Math.min(H * 0.3, p[i] * H * 1.4);
+      ctx.fillStyle = rgba(mode, Math.min(0.9, 0.25 + p[i] * 5).toFixed(3));
+      ctx.fillRect(x0 + 1.2, y0 - hgt, sw - 2.4, hgt);
+    }
+    const K = mean(p);
+    ctx.fillStyle = rgba(mode, 1); ctx.beginPath(); ctx.arc(left + K * sw + sw / 2, bottom - K * sh - 10, 5, 0, 7); ctx.fill();
+    // C(t) plot with both curves
+    const gx = 44, gy = 30, gw = Math.min(W * 0.55, 300), gh = H * 0.26;
+    ctx.fillStyle = "#fff"; ctx.fillRect(gx, gy, gw, gh);
+    ctx.strokeStyle = "#1A1A1A"; ctx.lineWidth = 0.8; ctx.strokeRect(gx, gy, gw, gh);
+    const X = (s) => gx + (s / T) * gw, Y = (c) => gy + gh - (c / (N - 1)) * gh * 0.95;
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = "#B5AD9C"; ctx.beginPath(); ctx.moveTo(gx, Y((N - 1) / 2)); ctx.lineTo(gx + gw, Y((N - 1) / 2)); ctx.stroke(); ctx.setLineDash([]);
+    for (const k of ["regular", "chaotic"]) {
+      const on = k === mode, c = curves[k];
+      ctx.beginPath();
+      const upto = on ? Math.floor(t / 0.05) : c.length - 1;
+      for (let i = 0; i <= upto && i < c.length; i++) { const x = X(i * 0.05), y = Y(c[i]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.strokeStyle = on ? rgba(k, 1) : rgba(k, 0.3); ctx.lineWidth = on ? 1.8 : 1; ctx.stroke();
+    }
+    ctx.fillStyle = "#4A453D"; ctx.font = "11px IBM Plex Mono, monospace";
+    ctx.save(); ctx.translate(gx - 10, gy + gh / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center"; ctx.fillText("C(t)", 0, 0); ctx.restore();
+    ctx.textAlign = "right"; ctx.fillText("time", gx + gw, gy + gh + 14); ctx.textAlign = "left";
+    // legend
+    [["chaotic", "chaotic"], ["regular", "regular"]].forEach(([k, lab], i) => {
+      const lx = gx + gw - 74, ly = gy + 12 + i * 14;
+      ctx.strokeStyle = rgba(k, k === mode ? 1 : 0.45); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(lx, ly - 4); ctx.lineTo(lx + 14, ly - 4); ctx.stroke();
+      ctx.fillStyle = k === mode ? "#1A1A1A" : "#7A7366"; ctx.fillText(lab, lx + 19, ly);
+    });
+    if (readout) readout.innerHTML = `average step <b>${K.toFixed(1)}</b>`;
+    requestAnimationFrame(draw);
+  }
+  function resize() { ({ x: ctx, w: W, h: H } = fitCanvas(canvas)); }
+  if (buttons) buttons.forEach((bt) => bt.addEventListener("click", () => { mode = bt.dataset.mode; buttons.forEach((o) => o.classList.toggle("on", o === bt)); t = 0; }));
+  window.addEventListener("resize", resize);
+  resize(); draw();
+};
+
+/* ------------------------------------------------------------------
+   4. Scattering name with ripples. A tiny nudge of the cursor,
+   iterated through the logistic map, sends letters far apart.
+------------------------------------------------------------------ */
+VIZ.scatterName = function (el, area) {
+  el.innerHTML = el.textContent.trim().split(" ").map((w) => `<span style="white-space:nowrap;display:inline-block">${[...w].map((c) => `<span class="l" style="display:inline-block;transition:transform .7s cubic-bezier(.2,.8,.2,1),color .4s">${c}</span>`).join("")}</span>`).join(" ");
+  const sp = [...el.querySelectorAll(".l")];
+  const c = document.createElement("canvas");
+  c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+  area.style.position = "relative"; area.prepend(c);
+  let ctx, rip = [];
+  const fit = () => (ctx = fitCanvas(c).x);
+  fit(); window.addEventListener("resize", fit);
+  area.addEventListener("mousemove", (e) => {
+    const r = area.getBoundingClientRect();
+    rip.push({ x: e.clientX - r.left, y: e.clientY - r.top, r: 0 }); if (rip.length > 16) rip.shift();
+    const er = el.getBoundingClientRect();
+    if (e.clientY > er.top - 8 && e.clientY < er.bottom + 8 && e.clientX > er.left - 8 && e.clientX < er.right + 8) {
+      let z = Math.min(0.999, Math.max(0.001, (e.clientX - er.left) / er.width));
+      sp.forEach((s, i) => {
+        z = 3.99 * z * (1 - z);
+        const a = (z - 0.5) * 50 * Math.abs(Math.sin(i * 1.7 + z * 9));
+        s.style.transform = `translate(${a.toFixed(1)}px,${((z - 0.5) * 34).toFixed(1)}px) rotate(${((z - 0.5) * 46).toFixed(0)}deg)`;
+        s.style.color = z > 0.78 ? "var(--blue)" : "";
+      });
+    } else sp.forEach((s) => { s.style.transform = ""; s.style.color = ""; });
+  });
+  area.addEventListener("mouseleave", () => sp.forEach((s) => { s.style.transform = ""; s.style.color = ""; }));
+  (function d() {
+    const r = c.getBoundingClientRect();
+    ctx.clearRect(0, 0, r.width, r.height);
+    rip.forEach((o) => { o.r += 1.5; ctx.strokeStyle = `rgba(31,95,191,${Math.max(0, 0.3 - o.r / 220).toFixed(3)})`; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, 7); ctx.stroke(); });
+    rip = rip.filter((o) => o.r < 66);
+    requestAnimationFrame(d);
+  })();
+};
+
+/* ------------------------------------------------------------------
+   5. Entanglement across time. A measured signal with two moments
+   joined by an arc. Their correlation is shown as it changes.
+------------------------------------------------------------------ */
+VIZ.time = function (canvas) {
+  let ctx, W, H, t = 0;
+  const fit = () => ({ x: ctx, w: W, h: H } = fitCanvas(canvas));
+  fit(); window.addEventListener("resize", fit);
+  const sig = (s) => Math.cos(1.6 * s) * Math.exp(-0.04 * s) + 0.25 * Math.cos(4.1 * s + 0.6);
+  (function d() {
+    t += 0.012;
+    ctx.clearRect(0, 0, W, H);
+    const y0 = H * 0.55, A = H * 0.22, x0 = 24, x1 = W - 24, T = 14;
+    const X = (s) => x0 + ((x1 - x0) * s) / T;
+    ctx.strokeStyle = "#E3DDCF"; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke();
+    ctx.beginPath();
+    for (let s = 0; s <= T; s += 0.05) { const y = y0 - A * sig(s); s ? ctx.lineTo(X(s), y) : ctx.moveTo(X(s), y); }
+    ctx.strokeStyle = "#1A1A1A"; ctx.lineWidth = 1.1; ctx.stroke();
+    const t1 = 2 + 1.2 * Math.sin(t * 0.7), t2 = t1 + 4 + 3 * (0.5 + 0.5 * Math.sin(t * 0.43));
+    const c = sig(t1) * sig(t2);
+    [t1, t2].forEach((s, i) => {
+      ctx.strokeStyle = "rgba(31,95,191,0.5)"; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(X(s), H * 0.18); ctx.lineTo(X(s), H * 0.9); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "#1F5FBF"; ctx.beginPath(); ctx.arc(X(s), y0 - A * sig(s), 4.5, 0, 7); ctx.fill();
+      ctx.fillStyle = "#4A453D"; ctx.font = "12px IBM Plex Mono, monospace"; ctx.fillText(i ? "t₂" : "t₁", X(s) - 7, H * 0.95);
+    });
+    const mx = (X(t1) + X(t2)) / 2, span = X(t2) - X(t1);
+    ctx.beginPath(); ctx.moveTo(X(t1), H * 0.18); ctx.quadraticCurveTo(mx, H * 0.18 - span * 0.25, X(t2), H * 0.18);
+    ctx.strokeStyle = c < 0 ? "#123E85" : "#1F5FBF"; ctx.lineWidth = 1 + 3 * Math.abs(c); ctx.stroke();
+    ctx.fillStyle = "#4A453D"; ctx.font = "12px IBM Plex Mono, monospace";
+    ctx.fillText(`C(t₁,t₂) = ${c.toFixed(2)}`, 16, 22);
+    requestAnimationFrame(d);
+  })();
+};
+
+/* ------------------------------------------------------------------
+   6. Geometry from qubits. A tiling of the hyperbolic disk by ideal
+   triangles, with a ring of boundary spins that flip in time.
+------------------------------------------------------------------ */
+VIZ.tiling = function (canvas) {
+  // A regular {4,5} tiling of the Poincare disk, squares meeting five at a
+  // vertex, built layer by layer from a central square by reflections, as in
+  // the inflation picture of discrete holography. The rim carries spins.
+  const P = 4, Q = 5;
+  let ctx, W, H, rot = 0, t = 0, img = null;
+  const C = (re, im) => ({ re, im });
+  const sub = (a, b) => C(a.re - b.re, a.im - b.im), add = (a, b) => C(a.re + b.re, a.im + b.im);
+  const abs2 = (a) => a.re * a.re + a.im * a.im;
+  const conjInv = (z, c, R2) => { const d = sub(z, c), m = abs2(d); return add(c, C((R2 * d.re) / m, (R2 * d.im) / m)); };
+  // circle orthogonal to the unit circle through a and b, or null for a diameter
+  function geo(a, b) {
+    const cr = a.re * b.im - a.im * b.re;
+    if (Math.abs(cr) < 1e-9) return null;
+    const A = (1 + abs2(a)) / 2, B = (1 + abs2(b)) / 2;
+    const cx = (A * b.im - B * a.im) / cr, cy = (B * a.re - A * b.re) / cr;
+    return { c: C(cx, cy), R2: cx * cx + cy * cy - 1 };
+  }
+  function reflect(z, a, b) {
+    const g = geo(a, b);
+    if (!g) { const u = Math.atan2(b.im - a.im, b.re - a.re); const r = Math.hypot(z.re, z.im), th = Math.atan2(z.im, z.re); return C(r * Math.cos(2 * u - th), r * Math.sin(2 * u - th)); }
+    return conjInv(z, g.c, g.R2);
+  }
+  // build the tiling
+  const r0 = Math.sqrt(Math.cos(Math.PI / P + Math.PI / Q) / Math.cos(Math.PI / P - Math.PI / Q));
+  const first = [...Array(P)].map((_, k) => C(r0 * Math.cos((2 * Math.PI * k) / P + Math.PI / 4), r0 * Math.sin((2 * Math.PI * k) / P + Math.PI / 4)));
+  const key = (poly) => { const c = poly.reduce((s, z) => add(s, z), C(0, 0)); return Math.round((c.re / P) * 4000) + "," + Math.round((c.im / P) * 4000); };
+  const polys = [{ v: first, layer: 0 }], seen = new Set([key(first)]);
+  for (let q = 0; q < polys.length && polys.length < 2600; q++) {
+    const { v, layer } = polys[q];
+    for (let e = 0; e < P; e++) {
+      const a = v[e], b = v[(e + 1) % P];
+      const nv = v.map((z) => reflect(z, a, b));
+      const cen = nv.reduce((s, z) => add(s, z), C(0, 0));
+      if (Math.hypot(cen.re / P, cen.im / P) > 0.985) continue;
+      const k = key(nv);
+      if (seen.has(k)) continue;
+      seen.add(k); polys.push({ v: nv, layer: layer + 1 });
+    }
+  }
+  function render() {
+    const R = Math.min(W - 60, H - 90) * 0.42, S = Math.ceil(2 * R + 4);
+    img = document.createElement("canvas"); img.width = S * DPR(); img.height = S * DPR();
+    const g = img.getContext("2d"); g.setTransform(DPR(), 0, 0, DPR(), S / 2 * DPR(), S / 2 * DPR());
+    const X = (z) => [z.re * R, z.im * R];
+    function edgePath(a, b, first) {
+      const gg = geo(a, b);
+      if (first) g.moveTo(...X(a));
+      if (!gg) { g.lineTo(...X(b)); return; }
+      const s0 = Math.atan2(a.im - gg.c.im, a.re - gg.c.re), s1 = Math.atan2(b.im - gg.c.im, b.re - gg.c.re);
+      let d = s1 - s0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+      g.arc(gg.c.re * R, gg.c.im * R, Math.sqrt(gg.R2) * R, s0, s1, d < 0);
+    }
+    for (const { v, layer } of polys) {
+      g.beginPath();
+      v.forEach((a, e) => edgePath(a, v[(e + 1) % P], e === 0));
+      g.closePath();
+      g.fillStyle = layer % 2 ? "rgba(31,95,191,0.10)" : "rgba(255,255,255,0.0)";
+      if (layer === 0) g.fillStyle = "rgba(31,95,191,0.22)";
+      g.fill();
+      g.strokeStyle = `rgba(18,62,133,${Math.max(0.12, 0.8 - layer * 0.11).toFixed(2)})`;
+      g.lineWidth = Math.max(0.35, 1.3 - layer * 0.16);
+      g.stroke();
+    }
+  }
+  const fit = () => { ({ x: ctx, w: W, h: H } = fitCanvas(canvas)); render(); };
+  fit(); window.addEventListener("resize", fit);
+  (function d() {
+    t += 0.016;
+    ctx.clearRect(0, 0, W, H);
+    const R = Math.min(W - 60, H - 90) * 0.42, cx = W / 2, cy = (H - 30) / 2, S = img.width / DPR();
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.drawImage(img, -S / 2, -S / 2, S, S); ctx.restore();
+    ctx.strokeStyle = "#1A1A1A"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+    const n = 48;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 2 * Math.PI + rot, up = Math.sin(t * 1.3 + i * 0.9 + Math.sin(i * 0.37) * 4) > 0;
+      const x = cx + (R + 12) * Math.cos(a), y = cy + (R + 12) * Math.sin(a), dx = Math.cos(a) * 6 * (up ? 1 : -1), dy = Math.sin(a) * 6 * (up ? 1 : -1);
+      ctx.strokeStyle = up ? "#1F5FBF" : "#1A1A1A"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x - dx, y - dy); ctx.lineTo(x + dx, y + dy); ctx.stroke();
+      ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(x + dx, y + dy, 1.6, 0, 7); ctx.fill();
+    }
+    requestAnimationFrame(d);
+  })();
+};
+
+/* ------------------------------------------------------------------
+   7. Teaching machines. A chain of tensors, with learners that each
+   update their own stretch. Even learners act, then odd learners.
+------------------------------------------------------------------ */
+VIZ.swarm = function (canvas) {
+  let ctx, W, H, t = 0;
+  const fit = () => ({ x: ctx, w: W, h: H } = fitCanvas(canvas));
+  fit(); window.addEventListener("resize", fit);
+  const N = 24, L = 6, nL = N / L;
+  const acc = new Float64Array(N).fill(0.15);
+  (function d() {
+    t += 0.016;
+    ctx.clearRect(0, 0, W, H);
+    const x0 = 30, x1 = W - 30, y = H * 0.52, dx = (x1 - x0) / (N - 1);
+    const phaseLen = 2.2, ph = Math.floor(t / phaseLen) % 2, frac = (t % phaseLen) / phaseLen;
+    // learners
+    for (let k = 0; k < nL; k++) {
+      const active = k % 2 === ph;
+      const a = x0 + k * L * dx - dx * 0.4, b = x0 + ((k + 1) * L - 1) * dx + dx * 0.4;
+      ctx.strokeStyle = active ? "#1F5FBF" : "#D9D2C2"; ctx.lineWidth = active ? 1.6 : 1;
+      ctx.beginPath(); ctx.moveTo(a, y - 44); ctx.lineTo(a, y - 52); ctx.lineTo(b, y - 52); ctx.lineTo(b, y - 44); ctx.stroke();
+      ctx.fillStyle = active ? "#1F5FBF" : "#B5AD9C"; ctx.font = "11px IBM Plex Mono, monospace";
+      ctx.fillText(`learner ${k + 1}`, a, y - 60);
+      if (active) for (let i = k * L; i < (k + 1) * L; i++) acc[i] = Math.min(1, acc[i] + 0.0025 * (1 - acc[i]) * 3);
+    }
+    // bonds and tensors
+    ctx.strokeStyle = "#1A1A1A"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    for (let i = 0; i < N; i++) {
+      const x = x0 + i * dx, k = Math.floor(i / L), active = k % 2 === ph;
+      ctx.strokeStyle = "#1A1A1A"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 18); ctx.stroke();
+      const glow = active ? 0.5 + 0.5 * Math.sin(frac * Math.PI) : 0;
+      ctx.fillStyle = `rgba(31,95,191,${(0.15 + 0.75 * acc[i]).toFixed(3)})`;
+      ctx.fillRect(x - 7, y - 7, 14, 14);
+      if (glow > 0.05) { ctx.strokeStyle = `rgba(31,95,191,${(glow * 0.6).toFixed(2)})`; ctx.strokeRect(x - 10, y - 10, 20, 20); }
+    }
+    const f = acc.reduce((s, v) => s + v, 0) / N;
+    ctx.fillStyle = "#4A453D"; ctx.font = "12px IBM Plex Mono, monospace";
+    ctx.fillText(`shared state · fidelity ${f.toFixed(2)}`, 16, 22);
+    ctx.fillStyle = "#F3EFE6"; ctx.fillRect(16, H - 40, W - 32, 6);
+    ctx.fillStyle = "#1F5FBF"; ctx.fillRect(16, H - 40, (W - 32) * f, 6);
+    if (f > 0.985) acc.fill(0.15);
+    requestAnimationFrame(d);
+  })();
+};
