@@ -55,3 +55,7 @@ Comments under each thought use giscus, which stores them in your repository's G
 ## Hidden from search engines for now
 
 Every page carries `<meta name="robots" content="noindex, nofollow">` and `robots.txt` asks search engines not to list the site. Anyone with the link can still open it. To make the site searchable at launch, delete that meta line from each HTML file and empty `robots.txt`.
+
+## After editing
+
+Browsers keep copies of the CSS and JavaScript files for a few minutes. Each HTML file loads them with a version tag such as `site.js?v=20261211c`. After changing a CSS or JavaScript file, change that tag in all HTML files so visitors get the new version immediately.
