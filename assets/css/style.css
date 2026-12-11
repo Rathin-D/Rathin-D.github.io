@@ -247,3 +247,9 @@ section + section { border-top: 1px solid var(--line); }
 
 .theme-block .viz .hint { background: rgba(255,255,255,.88); padding: 1px 6px; border-radius: 4px; }
 @media (max-width: 600px) { .theme-block .viz { height: 360px; } .theme-block .viz .hint { font-size: .66rem; max-width: 70%; text-align: right; } }
+
+.tri-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; font-family: var(--mono); font-size: .8rem; color: var(--ink-2); }
+.tri-form label { display: inline-flex; align-items: center; gap: 6px; }
+.tri-form input { width: 76px; font-family: var(--mono); font-size: 16px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+.tri-form input:focus { outline: none; border-color: var(--blue); }
+.tri-err { flex-basis: 100%; color: #A32D2D; min-height: 0; }

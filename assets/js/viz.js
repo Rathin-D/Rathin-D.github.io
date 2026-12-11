@@ -208,7 +208,7 @@ VIZ.butterfly = function (stage) {
    2. Triangular billiard. A ball bouncing in a triangle whose corners
    can be dragged. The path either repeats or fills the table.
 ------------------------------------------------------------------ */
-VIZ.billiard = function (canvas, readout) {
+VIZ.billiard = function (canvas, readout, onChange) {
   let ctx, W, H, P, p, v, n = 0, drag = -1;
   function reset(keep) {
     ({ x: ctx, w: W, h: H } = fitCanvas(canvas));
@@ -233,6 +233,7 @@ VIZ.billiard = function (canvas, readout) {
   function info() {
     if (!readout) return;
     readout.innerHTML = "angles <b>" + angles().map((x) => ((x * 180) / Math.PI).toFixed(1) + "°").join(" · ") + "</b>";
+    if (onChange) onChange(angles().map((x) => (x * 180) / Math.PI));
   }
   function step() {
     if (drag < 0) {
@@ -263,6 +264,22 @@ VIZ.billiard = function (canvas, readout) {
   window.addEventListener("mouseup", up); window.addEventListener("touchend", up);
   window.addEventListener("resize", () => reset());
   reset(); step();
+  // build a triangle from two angles given in degrees, scaled to fit the box
+  return {
+    setAngles(aDeg, bDeg) {
+      const a = (aDeg * Math.PI) / 180, b = (bDeg * Math.PI) / 180, c = Math.PI - a - b;
+      if (!(a > 0 && b > 0 && c > 0)) return false;
+      const ac = Math.sin(b) / Math.sin(c);
+      const pts = [[0, 0], [1, 0], [ac * Math.cos(a), ac * Math.sin(a)]];
+      const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
+      const minx = Math.min(...xs), maxx = Math.max(...xs), maxy = Math.max(...ys);
+      const sc = Math.min((W * 0.84) / (maxx - minx), (H * 0.62) / maxy);
+      const ox = (W - sc * (maxx - minx)) / 2 - sc * minx, oy = H * 0.82;
+      P = pts.map((q) => [ox + sc * q[0], oy - sc * q[1]]);
+      reset(true);
+      return true;
+    },
+  };
 };
 
 /* ------------------------------------------------------------------

@@ -38,7 +38,15 @@
 <script src="assets/js/viz.js"></script>
 <script>
 const viz = {
-  chaos: `<div class="viz"><canvas id="v-chaos"></canvas><div class="readout" id="r-chaos"></div><div class="hint">a triangular billiard · drag a corner</div></div>`,
+  chaos: `<div><div class="viz"><canvas id="v-chaos"></canvas><div class="readout" id="r-chaos"></div><div class="hint">a triangular billiard · drag a corner</div></div>
+    <form class="tri-form" id="tri-form">
+      <span>or type two angles</span>
+      <label>A <input id="ang-a" inputmode="decimal" placeholder="60" aria-label="Angle A"></label>
+      <label>B <input id="ang-b" inputmode="decimal" placeholder="45" aria-label="Angle B"></label>
+      <span class="muted">C = <span id="ang-c">·</span></span>
+      <button class="chip" type="submit">draw</button>
+      <span class="tri-err" id="tri-err"></span>
+    </form></div>`,
   complexity: `<div class="viz"><canvas id="v-complexity"></canvas><div class="readout" id="r-complexity" style="left:auto;right:16px"></div><div style="position:absolute;right:14px;bottom:10px;display:flex;gap:6px"><button class="chip on" data-mode="chaotic">chaotic</button><button class="chip" data-mode="regular">regular</button></div><div class="hint" style="left:44px;right:auto;top:8px;bottom:auto">schematic</div></div>`,
   time: `<div class="viz"><canvas id="v-time"></canvas><div class="hint">two moments, one kernel</div></div>`,
   geometry: `<div class="viz"><canvas id="v-geometry"></canvas><div class="hint">a {4,5} hyperbolic tiling, with a spin chain on its boundary</div></div>`,
@@ -54,7 +62,33 @@ document.getElementById('blocks').innerHTML = all.map((t, i) => {
       <ul class="theme-papers">${ps.map(p => `<li><a href="paper.html?id=${p.id}">${p.title}</a> <span class="muted">· ${p.year}</span></li>`).join('')}</ul>
     </div></div></div></section>`;
 }).join('');
-VIZ.billiard(document.getElementById('v-chaos'), document.getElementById('r-chaos'));
+const fmt = x => (Math.round(x * 10) / 10).toString();
+// Accepts degrees such as 45 or 22.5, or fractions of pi such as pi/4, 3pi/8 or 3/8 pi.
+function parseAngle(v) {
+  v = String(v).trim().toLowerCase().replace(/π/g, 'pi').replace(/\s+/g, '');
+  if (!v) return NaN;
+  if (v.includes('pi')) {
+    const m = v.match(/^(\d*\.?\d*)\/?(\d*\.?\d*)?pi(?:\/(\d*\.?\d+))?$/);
+    if (!m) return NaN;
+    let num = m[1] === '' ? 1 : parseFloat(m[1]), den = 1;
+    if (m[2]) den *= parseFloat(m[2]);
+    if (m[3]) den *= parseFloat(m[3]);
+    return (num / den) * 180;
+  }
+  return parseFloat(v);
+}
+const angA = document.getElementById('ang-a'), angB = document.getElementById('ang-b'), angC = document.getElementById('ang-c'), triErr = document.getElementById('tri-err');
+let typing = false;
+const bil = VIZ.billiard(document.getElementById('v-chaos'), document.getElementById('r-chaos'), A => { if (!typing) { angA.value = fmt(A[0]); angB.value = fmt(A[1]); angC.textContent = fmt(A[2]) + '°'; } });
+const preview = () => { const a = parseAngle(angA.value), b = parseAngle(angB.value); angC.textContent = isFinite(a) && isFinite(b) ? fmt(180 - a - b) + '°' : '·'; triErr.textContent = ''; };
+[angA, angB].forEach(el => { el.addEventListener('focus', () => typing = true); el.addEventListener('blur', () => typing = false); el.addEventListener('input', preview); });
+document.getElementById('tri-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const a = parseAngle(angA.value), b = parseAngle(angB.value);
+  if (!isFinite(a) || !isFinite(b)) { triErr.textContent = 'Enter two angles, in degrees or as fractions of π.'; return; }
+  if (a <= 0 || b <= 0 || a + b >= 180) { triErr.textContent = 'The two angles must be positive and add up to less than 180°.'; return; }
+  typing = false; bil.setAngles(a, b);
+});
 VIZ.stepCounter(document.getElementById('v-complexity'), document.getElementById('r-complexity'), [...document.querySelectorAll('#complexity .chip')]);
 VIZ.time(document.getElementById('v-time'));
 VIZ.tiling(document.getElementById('v-geometry'));
