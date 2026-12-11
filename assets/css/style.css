@@ -166,7 +166,7 @@ section + section { border-top: 1px solid var(--line); }
 @media (max-width: 600px) { .paper { grid-template-columns: 1fr; gap: 2px; } }
 
 /* paper detail */
-.detail { max-width: 760px; }
+.detail { max-width: 44rem; margin: 0 auto; }
 .detail .meta { font-size: 1rem; color: var(--ink-2); }
 .detail .box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 26px 30px; margin: 30px 0; }
 .detail .box h3 { font-size: 1.05rem; font-family: var(--mono); font-weight: 400; color: var(--blue); letter-spacing: .03em; }
@@ -290,3 +290,7 @@ section + section { border-top: 1px solid var(--line); }
 .theme-btn:hover { border-color: var(--blue); color: var(--blue); }
 .head-right { display: flex; align-items: center; }
 @media (max-width: 860px) { .theme-btn { margin-left: 8px; } }
+
+/* single papers and posts read as one centred column */
+.post-wrap { max-width: 44rem; }
+.post-wrap .prose { max-width: none; }
