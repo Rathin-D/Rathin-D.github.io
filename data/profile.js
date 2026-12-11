@@ -13,6 +13,7 @@ window.PROFILE = {
     "I am a DAAD PRIME postdoctoral fellow at the MIT Center for Theoretical Physics, a Leinweber Institute, in the group of Hong Liu, jointly with the University of Würzburg and the Würzburg-Dresden Cluster of Excellence ctd.qmat, where I did my PhD with Johanna Erdmenger.",
   ],
   links: [
+    { label: "MIT Physics", url: "https://physics.mit.edu/faculty/rathindra-das-nath/" },
     { label: "Google Scholar", url: "https://scholar.google.com/citations?user=8r2fob0AAAAJ&hl=en" },
     { label: "INSPIRE-HEP", url: "https://inspirehep.net/authors?q=Rathindra%20Nath%20Das" },
     { label: "ORCID", url: "https://orcid.org/0000-0002-4766-7705" },
