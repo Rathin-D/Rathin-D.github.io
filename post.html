@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
 <script defer src="assets/vendor/katex/katex.min.js"></script>
 <script defer src="assets/vendor/katex/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/css/style.css?v=20261211h">
+<link rel="stylesheet" href="assets/css/style.css?v=20261211i">
 </head>
 <body data-page="thoughts">
 
@@ -28,10 +28,10 @@
 <article class="prose" id="body"><p class="muted">Loading…</p></article>
 <section class="prose" style="padding:56px 0 0;border-top:1px solid var(--line);margin-top:56px"><h2 style="margin-top:0">Comments</h2><p class="muted" style="font-size:1rem">Thoughts, objections and ideas are very welcome.</p><div id="comments"></div></section></div>
 
-<script src="data/profile.js?v=20261211h"></script>
-<script src="data/papers.js?v=20261211h"></script>
-<script src="assets/js/site.js?v=20261211h"></script>
-<script src="data/thoughts.js?v=20261211h"></script>
+<script src="data/profile.js?v=20261211i"></script>
+<script src="data/papers.js?v=20261211i"></script>
+<script src="assets/js/site.js?v=20261211i"></script>
+<script src="data/thoughts.js?v=20261211i"></script>
 <script src="assets/vendor/marked.min.js"></script>
 <script>
 const t = THOUGHTS.find(x => x.id === new URLSearchParams(location.search).get('id')) || THOUGHTS[0];
@@ -46,8 +46,13 @@ document.getElementById('date').textContent = t.date;
   }
   const g = document.createElement('script');
   g.src = 'https://giscus.app/client.js'; g.async = true; g.crossOrigin = 'anonymous';
-  Object.entries({ repo: C.repo, 'repo-id': C.repoId, category: C.category, 'category-id': C.categoryId, mapping: 'specific', term: t.id, strict: '1', 'reactions-enabled': '1', 'emit-metadata': '0', 'input-position': 'top', theme: 'light', lang: 'en', loading: 'lazy' }).forEach(([k, v]) => g.setAttribute('data-' + k, v));
+  Object.entries({ repo: C.repo, 'repo-id': C.repoId, category: C.category, 'category-id': C.categoryId, mapping: 'specific', term: t.id, strict: '1', 'reactions-enabled': '1', 'emit-metadata': '0', 'input-position': 'top', theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', lang: 'en', loading: 'lazy' }).forEach(([k, v]) => g.setAttribute('data-' + k, v));
   box.appendChild(g);
+  // keep the comment box in step with the site's light and dark mode
+  window.addEventListener('themechange', () => {
+    const f = document.querySelector('iframe.giscus-frame');
+    if (f) f.contentWindow.postMessage({ giscus: { setConfig: { theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light' } } }, 'https://giscus.app');
+  });
 })();
 fetch(t.file).then(r => r.text()).then(md => {
   // protect LaTeX from the Markdown parser, then restore it

@@ -32,9 +32,9 @@ window.PROFILE = {
 // Fill in repoId and categoryId from https://giscus.app once the site is on GitHub.
 window.COMMENTS = {
   repo: "Rathin-D/Rathin-D.github.io",
-  repoId: "",
-  category: "General",
-  categoryId: "",
+  repoId: "R_kgDOWPKmXQ",
+  category: "Announcements",
+  categoryId: "DIC_kwDOWPKmXc4DNOaq",
 };
 
 // The five lenses. "id" is used to tag papers in papers.js.
