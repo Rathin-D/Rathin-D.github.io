@@ -75,7 +75,7 @@ window.THEMES = [
     title: "Teaching Machines Quantum Physics",
     sub: "learning quantum systems",
     short: "Can simple local learners reconstruct and protect large quantum devices?",
-    text: "Today's quantum devices contain hundreds of qubits. Working out which state such a device is in, or keeping its information safe from errors, quickly becomes too much for one central computer. I explore a different strategy in which many small learners each look at only a small neighbourhood of the device, much like ants that build a nest without any blueprint. Working together, they can reconstruct the full quantum state or correct errors as they appear, and the same simple rule keeps working as the device grows larger.",
+    text: "Today's quantum devices contain hundreds of qubits. Working out which state such a device is in, or keeping its information safe from errors, quickly becomes too much for one central computer. I explore a different strategy in which many small learners each look at only a small neighbourhood of the device, much like termites that build a mound without any blueprint. Working together, they can reconstruct the full quantum state or correct errors as they appear, and the same simple rule keeps working as the device grows larger.",
   },
 ];
 
