@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Papers · Rathindra Nath Das</title>
 <meta name="claude:search" content="Personal academic website of a theoretical physicist working on quantum systems out of equilibrium, quantum information and geometry. Visitors browse research themes with interactive physics animations, a filterable paper list with plain-language discussions, essays, a CV with a world map of talks, and a photography gallery. Warm paper-and-ink look with a half-blue, half-sketched butterfly emblem.">
-<meta name="description" content="Rathindra Nath Das, theoretical physicist working on quantum systems out of equilibrium, quantum information and geometry. Postdoctoral researcher at the MIT Center for Theoretical Physics and the University of Würzburg.">
+<meta name="description" content="All papers by Rathindra Nath Das with plain-language discussions, on quantum chaos, spread complexity, timelike entanglement, holography, quantum tomography and quantum error correction.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Rathindra Nath Das · Quantum dynamics, information and geometry">
 <meta property="og:description" content="Theoretical physicist at the MIT Center for Theoretical Physics and the University of Würzburg, working on quantum systems out of equilibrium, quantum information and geometry.">
@@ -13,6 +13,7 @@
 <meta property="og:url" content="https://rathin-d.github.io/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://rathin-d.github.io/assets/img/og.png">
+<link rel="canonical" href="https://rathin-d.github.io/papers.html">
 <link rel="icon" href="assets/img/butterfly.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +21,7 @@
 <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
 <script defer src="assets/vendor/katex/katex.min.js"></script>
 <script defer src="assets/vendor/katex/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/css/style.css?v=20261211f">
+<link rel="stylesheet" href="assets/css/style.css?v=20261211g">
 </head>
 <body data-page="papers">
 
@@ -35,9 +36,9 @@
   <div id="list"></div>
 </div>
 
-<script src="data/profile.js?v=20261211f"></script>
-<script src="data/papers.js?v=20261211f"></script>
-<script src="assets/js/site.js?v=20261211f"></script>
+<script src="data/profile.js?v=20261211g"></script>
+<script src="data/papers.js?v=20261211g"></script>
+<script src="assets/js/site.js?v=20261211g"></script>
 <script>
 const all = [...THEMES, EARLY_THEME];
 let cur = 'all', q = '';
@@ -51,10 +52,10 @@ function render() {
   document.getElementById('list').innerHTML = list.map(p => {
     const t = all.find(x => x.id === p.themes[0]);
     return `<div class="paper"><div class="yr">${p.year}</div><div>
-      <a class="t" href="paper.html?id=${p.id}">${p.title}</a>${t ? `<span class="theme-tag">${t.title}</span>` : ''}
+      <a class="t" href="paper-${p.id}.html">${p.title}</a>${t ? `<span class="theme-tag">${t.title}</span>` : ''}
       <div class="au">${SITE.authors(p.authors)}</div>
       <div class="ve">${p.venue}${p.award && !p.venue.includes(p.award) ? ' · ' + p.award : ''}</div>
-      <div class="links">${p.discussion.length ? `<button data-d="${p.id}">discussion ↓</button>` : ''}${SITE.links(p)}<a href="paper.html?id=${p.id}">page →</a></div>
+      <div class="links">${p.discussion.length ? `<button data-d="${p.id}">discussion ↓</button>` : ''}${SITE.links(p)}<a href="paper-${p.id}.html">page →</a></div>
       <div class="disc" id="d-${p.id}"><div class="disc-inner"><p><i>${p.summary}</i></p>${p.discussion.map(x => `<p>${x}</p>`).join('')}</div></div>
     </div></div>`;
   }).join('') || '<p class="muted">No papers match.</p>';

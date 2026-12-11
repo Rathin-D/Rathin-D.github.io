@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thought · Rathindra Nath Das</title>
 <meta name="claude:search" content="Personal academic website of a theoretical physicist working on quantum systems out of equilibrium, quantum information and geometry. Visitors browse research themes with interactive physics animations, a filterable paper list with plain-language discussions, essays, a CV with a world map of talks, and a photography gallery. Warm paper-and-ink look with a half-blue, half-sketched butterfly emblem.">
-<meta name="description" content="Rathindra Nath Das, theoretical physicist working on quantum systems out of equilibrium, quantum information and geometry. Postdoctoral researcher at the MIT Center for Theoretical Physics and the University of Würzburg.">
+<meta name="description" content="An essay by Rathindra Nath Das.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Rathindra Nath Das · Quantum dynamics, information and geometry">
 <meta property="og:description" content="Theoretical physicist at the MIT Center for Theoretical Physics and the University of Würzburg, working on quantum systems out of equilibrium, quantum information and geometry.">
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
 <script defer src="assets/vendor/katex/katex.min.js"></script>
 <script defer src="assets/vendor/katex/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/css/style.css?v=20261211f">
+<link rel="stylesheet" href="assets/css/style.css?v=20261211g">
 </head>
 <body data-page="thoughts">
 
@@ -28,14 +28,15 @@
 <article class="prose" id="body"><p class="muted">Loading…</p></article>
 <section class="prose" style="padding:56px 0 0;border-top:1px solid var(--line);margin-top:56px"><h2 style="margin-top:0">Comments</h2><p class="muted" style="font-size:1rem">Thoughts, objections and ideas are very welcome.</p><div id="comments"></div></section></div>
 
-<script src="data/profile.js?v=20261211f"></script>
-<script src="data/papers.js?v=20261211f"></script>
-<script src="assets/js/site.js?v=20261211f"></script>
-<script src="data/thoughts.js?v=20261211f"></script>
+<script src="data/profile.js?v=20261211g"></script>
+<script src="data/papers.js?v=20261211g"></script>
+<script src="assets/js/site.js?v=20261211g"></script>
+<script src="data/thoughts.js?v=20261211g"></script>
 <script src="assets/vendor/marked.min.js"></script>
 <script>
 const t = THOUGHTS.find(x => x.id === new URLSearchParams(location.search).get('id')) || THOUGHTS[0];
 document.title = t.title + ' · Rathindra Nath Das';
+document.querySelector('meta[name=description]').setAttribute('content', t.teaser);
 document.getElementById('title').textContent = t.title;
 document.getElementById('date').textContent = t.date;
 (function () {

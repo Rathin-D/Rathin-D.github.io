@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Research · Rathindra Nath Das</title>
 <meta name="claude:search" content="Personal academic website of a theoretical physicist working on quantum systems out of equilibrium, quantum information and geometry. Visitors browse research themes with interactive physics animations, a filterable paper list with plain-language discussions, essays, a CV with a world map of talks, and a photography gallery. Warm paper-and-ink look with a half-blue, half-sketched butterfly emblem.">
-<meta name="description" content="Rathindra Nath Das, theoretical physicist working on quantum systems out of equilibrium, quantum information and geometry. Postdoctoral researcher at the MIT Center for Theoretical Physics and the University of Würzburg.">
+<meta name="description" content="Research of Rathindra Nath Das on quantum chaos, Krylov and spread complexity, timelike entanglement, holography and machine learning for quantum systems, with interactive pictures.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Rathindra Nath Das · Quantum dynamics, information and geometry">
 <meta property="og:description" content="Theoretical physicist at the MIT Center for Theoretical Physics and the University of Würzburg, working on quantum systems out of equilibrium, quantum information and geometry.">
@@ -13,6 +13,7 @@
 <meta property="og:url" content="https://rathin-d.github.io/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://rathin-d.github.io/assets/img/og.png">
+<link rel="canonical" href="https://rathin-d.github.io/research.html">
 <link rel="icon" href="assets/img/butterfly.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +21,7 @@
 <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
 <script defer src="assets/vendor/katex/katex.min.js"></script>
 <script defer src="assets/vendor/katex/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/css/style.css?v=20261211f">
+<link rel="stylesheet" href="assets/css/style.css?v=20261211g">
 </head>
 <body data-page="research">
 
@@ -31,10 +32,10 @@
 </div></div>
 <div id="blocks"></div>
 
-<script src="data/profile.js?v=20261211f"></script>
-<script src="data/papers.js?v=20261211f"></script>
-<script src="assets/js/site.js?v=20261211f"></script>
-<script src="assets/js/viz.js?v=20261211f"></script>
+<script src="data/profile.js?v=20261211g"></script>
+<script src="data/papers.js?v=20261211g"></script>
+<script src="assets/js/site.js?v=20261211g"></script>
+<script src="assets/js/viz.js?v=20261211g"></script>
 <script>
 const viz = {
   chaos: `<div><div class="viz"><canvas id="v-chaos"></canvas><div class="readout" id="r-chaos"></div><div class="hint">a triangular billiard · drag a corner</div></div>
@@ -58,7 +59,7 @@ document.getElementById('blocks').innerHTML = all.map((t, i) => {
     ${viz[t.id] || ''}
     <div class="reveal" ${viz[t.id] ? '' : 'style="grid-column:1/-1;max-width:760px"'}>
       <div class="label">${t.num ? t.num + ' · ' : ''}${t.sub}</div><h2>${t.title}</h2><p>${t.text}</p>
-      <ul class="theme-papers">${ps.map(p => `<li><a href="paper.html?id=${p.id}">${p.title}</a> <span class="muted">· ${p.year}</span></li>`).join('')}</ul>
+      <ul class="theme-papers">${ps.map(p => `<li><a href="paper-${p.id}.html">${p.title}</a> <span class="muted">· ${p.year}</span></li>`).join('')}</ul>
     </div></div></div></section>`;
 }).join('');
 const fmt = x => (Math.round(x * 10) / 10).toString();
