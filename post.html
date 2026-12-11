@@ -26,7 +26,7 @@
 
 <div class="wrap post-wrap"><div class="page-head"><div class="label"><a href="thoughts.html">← all thoughts</a> · <span id="date"></span></div><h1 id="title"></h1></div>
 <article class="prose" id="body"><p class="muted">Loading…</p></article>
-<section class="prose" style="padding:56px 0 0;border-top:1px solid var(--line);margin-top:56px"><h2 style="margin-top:0">Comments</h2><p class="muted" style="font-size:1rem">Thoughts, objections and ideas are very welcome.</p><div id="comments"></div></section></div>
+<section class="prose" style="padding:56px 0 0;border-top:1px solid var(--line);margin-top:56px"><h2 style="margin-top:0">Comments</h2><p class="muted" style="font-size:1rem">Thoughts, objections and ideas are very welcome.</p><div id="comments"></div><p class="muted" id="mailnote" style="font-size:.95rem;margin-top:1.2rem">Not on GitHub? <a id="maillink" href="mailto:rathin@mit.edu">Email me your thoughts</a> instead.</p></section></div>
 
 <script src="data/profile.js?v=20261211j"></script>
 <script src="data/papers.js?v=20261211j"></script>
@@ -39,6 +39,7 @@ document.title = t.title + ' · Rathindra Nath Das';
 document.querySelector('meta[name=description]').setAttribute('content', t.teaser);
 document.getElementById('title').textContent = t.title;
 document.getElementById('date').textContent = t.date;
+{ const em = (window.PROFILE && PROFILE.email) || 'rathin@mit.edu'; document.getElementById('maillink').href = 'mailto:' + em + '?subject=' + encodeURIComponent('On "' + t.title + '"'); }
 (function () {
   const C = window.COMMENTS, box = document.getElementById('comments');
   if (!C || !C.repoId || !C.categoryId || location.hostname.endsWith('claude.ai') || location.hostname === 'localhost') {
