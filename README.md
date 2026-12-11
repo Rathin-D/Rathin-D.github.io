@@ -52,9 +52,9 @@ Comments under each thought use giscus, which stores them in your repository's G
 3. Open https://giscus.app, enter `Rathin-D/Rathin-D.github.io`, choose the "General" category, and copy the `data-repo-id` and `data-category-id` values it shows.
 4. Paste them into `COMMENTS` in `data/profile.js`.
 
-## Hidden from search engines for now
+## Search engines
 
-Every page carries `<meta name="robots" content="noindex, nofollow">` and `robots.txt` asks search engines not to list the site. Anyone with the link can still open it. To make the site searchable at launch, delete that meta line from each HTML file and empty `robots.txt`.
+The site is open to search engines. `robots.txt` points them to `sitemap.xml`, which lists every page, paper and thought. When you add a paper or a thought, add its address to `sitemap.xml` too.
 
 ## After editing
 
