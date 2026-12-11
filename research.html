@@ -52,7 +52,7 @@ const viz = {
   geometry: `<div class="viz"><canvas id="v-geometry"></canvas><div class="hint">a {4,5} hyperbolic tiling, with a spin chain on its boundary</div></div>`,
   learning: `<div class="viz"><canvas id="v-learning"></canvas><div class="hint">local learners, one shared state</div></div>`,
 };
-const all = [...THEMES, {...EARLY_THEME, num: '', text: 'Projects from my undergraduate and master\'s years, on optics, open quantum systems and cosmology.'}];
+const all = [...THEMES, {...EARLY_THEME, num: '', text: 'Projects from my undergraduate and master\'s years, on classical and quantum optics.'}];
 document.getElementById('blocks').innerHTML = all.map((t, i) => {
   const ps = PAPERS.filter(p => p.themes[0] === t.id || (t.id !== 'early' && p.themes.includes(t.id)));
   return `<section id="${t.id}"><div class="wrap"><div class="theme-block ${i % 2 ? 'flip' : ''}">
