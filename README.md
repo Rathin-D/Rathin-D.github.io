@@ -58,4 +58,4 @@ Every page carries `<meta name="robots" content="noindex, nofollow">` and `robot
 
 ## After editing
 
-Browsers keep copies of the CSS and JavaScript files for a few minutes. Each HTML file loads them with a version tag such as `site.js?v=20261211c`. After changing a CSS or JavaScript file, change that tag in all HTML files so visitors get the new version immediately.
+Browsers keep copies of the CSS and JavaScript files for a few minutes. Each HTML file loads them with a version tag such as `site.js?v=20261211d`. After changing a CSS or JavaScript file, change that tag in all HTML files so visitors get the new version immediately.
