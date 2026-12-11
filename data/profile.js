@@ -22,6 +22,9 @@ window.PROFILE = {
     { label: "Email", url: "mailto:rathin@mit.edu" },
   ],
   // Your GoatCounter name, e.g. "rathin-d" for rathin-d.goatcounter.com. Empty means no counting.
+  // Papers on INSPIRE that should never be listed here (arXiv numbers or exact titles).
+  hiddenPapers: ["2008.03280", "2004.13058"],
+  inspireQuery: "a Das, Rathindra Nath",
   goatcounter: "",
   // Set to true to show the Photography and travel page in the menu.
   showPhotography: false,

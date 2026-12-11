@@ -113,3 +113,44 @@ window.SITE = {
     if (window.renderMathInElement) renderMathInElement(el, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], throwOnError: false });
   },
 };
+
+// New papers from INSPIRE-HEP. Any paper listed there under my name that is
+// not yet in data/papers.js (and not in PROFILE.hiddenPapers) is added
+// automatically, with its abstract as the description. Writing an entry for
+// it in data/papers.js later replaces the abstract with my own text.
+SITE.newPapers = async function () {
+  const norm = (t) => String(t || "").toLowerCase().replace(/\$[^$]*\$/g, "").replace(/[^a-z]/g, "");
+  const known = new Set(), titles = new Set();
+  (window.PAPERS || []).forEach((p) => { if (p.arxiv) known.add(p.arxiv); titles.add(norm(p.title)); });
+  const hidden = new Set(((window.PROFILE || {}).hiddenPapers) || []);
+  let hits, KEY = "inspire-v1";
+  try { const c = JSON.parse(localStorage.getItem(KEY) || "null"); if (c && Date.now() - c.t < 6 * 3600e3) hits = c.h; } catch (e) {}
+  if (!hits) {
+    const q = encodeURIComponent((window.PROFILE || {}).inspireQuery || "a Das, Rathindra Nath");
+    const r = await fetch(`https://inspirehep.net/api/literature?q=${q}&size=100&sort=mostrecent&fields=titles,arxiv_eprints,abstracts,publication_info,authors.full_name,preprint_date,dois,earliest_date`);
+    if (!r.ok) return [];
+    hits = (await r.json()).hits.hits.map((x) => x.metadata);
+    try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), h: hits })); } catch (e) {}
+  }
+  const initials = (n) => { const [last, first = ""] = n.split(",").map((s) => s.trim()); return (first ? first.split(/[\s-]+/).filter(Boolean).map((w) => w[0] + ".").join(" ") + " " : "") + last; };
+  const out = [];
+  hits.forEach((m) => {
+    const ax = m.arxiv_eprints && m.arxiv_eprints[0] && m.arxiv_eprints[0].value;
+    const title = (m.titles && m.titles[0] && m.titles[0].title) || "";
+    if ((ax && (known.has(ax) || hidden.has(ax))) || hidden.has(title) || titles.has(norm(title))) return;
+    const abs = ((m.abstracts || []).find((a) => a.source === "arXiv") || (m.abstracts || [])[0] || {}).value || "";
+    const pub = (m.publication_info || []).find((x) => x.journal_title);
+    const year = (pub && pub.year) || parseInt(String(m.preprint_date || m.earliest_date || "").slice(0, 4)) || new Date().getFullYear();
+    const venue = pub ? `${pub.journal_title}${pub.journal_volume ? " " + pub.journal_volume : ""}${pub.artid || pub.page_start ? ", " + (pub.artid || pub.page_start) : ""} (${pub.year || year})` : "Preprint";
+    const sent = abs.match(/[^.!?]+[.!?]+(\s|$)/g) || [abs];
+    out.push({
+      id: "inspire-" + (ax || norm(title).slice(0, 24)), auto: true, title, year, venue, arxiv: ax,
+      doi: m.dois && m.dois[0] && m.dois[0].value,
+      authors: (m.authors || []).map((a) => initials(a.full_name)),
+      themes: [], summary: SITE.esc(sent.slice(0, 2).join("").trim()),
+      discussion: abs ? [SITE.esc(abs)] : [],
+      page: ax ? `https://arxiv.org/abs/${ax}` : (m.dois && m.dois[0] ? `https://doi.org/${m.dois[0].value}` : "#"),
+    });
+  });
+  return out;
+};

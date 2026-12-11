@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
 <script defer src="assets/vendor/katex/katex.min.js"></script>
 <script defer src="assets/vendor/katex/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/css/style.css?v=20261211l">
+<link rel="stylesheet" href="assets/css/style.css?v=20261211m">
 </head>
 <body data-page="papers">
 
@@ -36,9 +36,9 @@
   <div id="list"></div>
 </div>
 
-<script src="data/profile.js?v=20261211l"></script>
-<script src="data/papers.js?v=20261211l"></script>
-<script src="assets/js/site.js?v=20261211l"></script>
+<script src="data/profile.js?v=20261211m"></script>
+<script src="data/papers.js?v=20261211m"></script>
+<script src="assets/js/site.js?v=20261211m"></script>
 <script>
 const all = [...THEMES, EARLY_THEME];
 let cur = 'all', q = '';
@@ -52,18 +52,20 @@ function render() {
   document.getElementById('list').innerHTML = list.map(p => {
     const t = all.find(x => x.id === p.themes[0]);
     return `<div class="paper"><div class="yr">${p.year}</div><div>
-      <a class="t" href="paper-${p.id}.html">${p.title}</a>${t ? `<span class="theme-tag">${t.title}</span>` : ''}
+      <a class="t" href="${p.page || `paper-${p.id}.html`}"${p.auto ? ' target="_blank" rel="noopener"' : ''}>${p.title}</a>${t ? `<span class="theme-tag">${t.title}</span>` : ''}
       <div class="au">${SITE.authors(p.authors)}</div>
       <div class="ve">${p.venue}${p.award && !p.venue.includes(p.award) ? ' · ' + p.award : ''}</div>
-      <div class="links">${p.discussion.length ? `<button data-d="${p.id}">discussion ↓</button>` : ''}${SITE.links(p)}<a href="paper-${p.id}.html">page →</a></div>
-      <div class="disc" id="d-${p.id}"><div class="disc-inner"><p><i>${p.summary}</i></p>${p.discussion.map(x => `<p>${x}</p>`).join('')}</div></div>
+      <div class="links">${p.discussion.length ? `<button data-d="${p.id}">${p.auto ? 'abstract' : 'discussion'} ↓</button>` : ''}${SITE.links(p)}${p.auto ? '' : `<a href="paper-${p.id}.html">page →</a>`}</div>
+      <div class="disc" id="d-${p.id}"><div class="disc-inner">${p.auto ? '' : `<p><i>${p.summary}</i></p>`}${p.discussion.map(x => `<p>${x}</p>`).join('')}</div></div>
     </div></div>`;
   }).join('') || '<p class="muted">No papers match.</p>';
-  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const d = document.getElementById('d-' + b.dataset.d); d.classList.toggle('open'); b.textContent = d.classList.contains('open') ? 'discussion ↑' : 'discussion ↓'; });
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const d = document.getElementById('d-' + b.dataset.d); d.classList.toggle('open'); b.textContent = b.textContent.replace(/[↑↓]/, d.classList.contains('open') ? '↑' : '↓'); });
   SITE.math(document.getElementById('list'));
 }
 document.getElementById('q').oninput = e => { q = e.target.value.toLowerCase(); render(); };
 renderFilters(); render();
+// add any new papers from INSPIRE-HEP that are not yet in data/papers.js
+SITE.newPapers().then(n => { if (!n.length) return; PAPERS.unshift(...n); PAPERS.sort((a, b) => b.year - a.year); render(); }).catch(() => {});
 </script>
 </body>
 </html>

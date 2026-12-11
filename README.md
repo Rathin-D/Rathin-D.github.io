@@ -58,4 +58,12 @@ The site is open to search engines. `robots.txt` points them to `sitemap.xml`, w
 
 ## After editing
 
-Browsers keep copies of the CSS and JavaScript files for a few minutes. Each HTML file loads them with a version tag such as `site.js?v=20261211l`. After changing a CSS or JavaScript file, change that tag in all HTML files so visitors get the new version immediately.
+Browsers keep copies of the CSS and JavaScript files for a few minutes. Each HTML file loads them with a version tag such as `site.js?v=20261211m`. After changing a CSS or JavaScript file, change that tag in all HTML files so visitors get the new version immediately.
+
+## New papers appear automatically
+
+The papers page asks INSPIRE-HEP for every paper under the name "Das, Rathindra Nath".
+Any paper that is not yet in `data/papers.js` is shown automatically, with its abstract.
+To give it your own description, theme and paper page, add an entry for it to
+`data/papers.js` (with its `arxiv` number) and run `python3 tools/build_pages.py`.
+To keep a paper off the site for good, add its arXiv number to `hiddenPapers` in `data/profile.js`.
