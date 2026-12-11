@@ -294,3 +294,19 @@ section + section { border-top: 1px solid var(--line); }
 /* single papers and posts read as one centred column */
 .post-wrap { max-width: 44rem; }
 .post-wrap .prose { max-width: none; }
+
+/* narrow phones: keep back, butterfly, name, menu and theme on one line */
+.brand { min-width: 0; }
+.brand-name { overflow: hidden; }
+.head-left { min-width: 0; flex: 1 1 auto; }
+@media (max-width: 600px) {
+  .site-header .wrap { padding: 0 14px; gap: 8px; }
+  .back-btn { padding: 4px 10px; margin-right: 8px; }
+  .back-btn .bt { display: none; }
+  .brand { gap: 6px; }
+  .brand img { width: 26px; }
+  .brand-name { font-size: 1.02rem; }
+  .menu-btn { padding: 5px 8px; }
+  .theme-btn { width: 30px; height: 30px; }
+}
+@media (max-width: 370px) { .brand-name { font-size: .92rem; } .brand img { display: none; } }

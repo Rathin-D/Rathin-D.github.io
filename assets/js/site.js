@@ -23,7 +23,7 @@
   header.innerHTML = `
     <div class="wrap">
       <div class="head-left">
-        ${page !== "home" ? `<button class="back-btn" id="back-btn" aria-label="Go back">← back</button>` : ""}
+        ${page !== "home" ? `<button class="back-btn" id="back-btn" aria-label="Go back">←<span class="bt"> back</span></button>` : ""}
         <a class="brand" href="index.html" aria-label="Home">
           <img src="assets/img/butterfly.webp" alt="">
           <span class="brand-name" id="brand-name">${P.name}</span>
