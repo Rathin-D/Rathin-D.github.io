@@ -374,39 +374,54 @@ VIZ.stepCounter = function (canvas, readout, buttons) {
    iterated through the logistic map, sends letters far apart.
 ------------------------------------------------------------------ */
 VIZ.scatterName = function (el, area) {
-  /* The letters are a chain of coupled, damped oscillators. A touch kicks
-     the letters under the finger with a chaotic (logistic-map) force. The
-     kick travels along the chain at a finite speed and weakens with
-     distance, so letters far away move less, but never exactly zero. */
+  /* The letters are a chain of coupled, damped oscillators in reading order.
+     A touch kicks the letter under the finger (found in two dimensions, so a
+     line break does not confuse it) with a chaotic (logistic-map) force. The
+     kick travels along the chain at a finite speed and weakens with distance,
+     so letters far away move less, but never exactly zero. */
   el.innerHTML = el.textContent.trim().split(" ").map((w) => `<span style="white-space:nowrap;display:inline-block">${[...w].map((c) => `<span class="l" style="display:inline-block;will-change:transform">${c}</span>`).join("")}</span>`).join(" ");
   const sp = [...el.querySelectorAll(".l")], N = sp.length;
   const F = ["x", "y", "r"], u = {}, v = {};
   F.forEach((f) => { u[f] = new Float32Array(N); v[f] = new Float32Array(N); });
-  const K = 0.1, W0 = 0.006, G = 0.08, DV = 0.1;       // coupling (speed), restoring pull, damping (decay with distance)
+  const K = 0.1, W0 = 0.006, G = 0.08, DV = 0.1;       // coupling (speed), restoring pull, damping, neighbour friction
   const SC = { x: 1, y: 1, r: 60 };           // em, em, degrees
-  let cx = [], z = 0.37, active = false, idle = 0;
-  const measure = () => { const r0 = area.getBoundingClientRect(); cx = sp.map((s) => { const r = s.getBoundingClientRect(); return r.left + r.width / 2 - r0.left; }); };
+  let px = [], py = [], nb = [], z = 0.37, active = false, idle = 0, sig = "";
+  area.style.position = "relative";
+  // letter centres in the page layout, ignoring their current motion
+  const measure = () => {
+    px = sp.map((s) => s.offsetLeft + s.offsetWidth / 2);
+    py = sp.map((s) => s.offsetTop + s.offsetHeight / 2);
+    const key = px.map((x, i) => Math.round(x) + "," + Math.round(py[i])).join(";");
+    if (key === sig) return; sig = key;
+    // springs join each letter to the next one in reading order, as in a line of text;
+    // the spring across a line break is weaker, so the next line feels the touch only a little
+    const h = (sp[0] && sp[0].offsetHeight) || 40;
+    nb = sp.map((_, i) => [i - 1, i + 1].filter((j) => j >= 0 && j < N).map((j) => [j, Math.abs(py[j] - py[i]) > 0.5 * h ? 0.25 : 1]));
+  };
   const c = document.createElement("canvas");
   c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
-  area.style.position = "relative"; area.prepend(c);
+  area.prepend(c);
   let ctx, rip = [];
   const fit = () => { ctx = fitCanvas(c).x; measure(); };
   fit(); window.addEventListener("resize", fit);
   if (document.fonts) document.fonts.ready.then(measure);
   let lastKick = 0;
   const kick = (x, y, strength, force) => {
-    const r0 = area.getBoundingClientRect(), er = el.getBoundingClientRect();
     rip.push({ x, y, r: 0 }); if (rip.length > 16) rip.shift();
-    if (y + r0.top < er.top - 8 || y + r0.top > er.bottom + 8) return;
     const now = performance.now();
     if (!force && now - lastKick < 110) return;   // a few gentle kicks per second, not one per mouse event
+    measure();                                      // layout may have changed (fonts, photo, screen width)
+    // the letter nearest the finger, in two dimensions
+    let j = 0, best = 1e9;
+    for (let i = 0; i < N; i++) { const dd = Math.hypot(px[i] - x, (py[i] - y) * 1.3); if (dd < best) { best = dd; j = i; } }
+    if (best > 1.2 * (sp[j].offsetHeight || 40)) return;   // not on the name
     lastKick = now;
-    // nearest letter; the kick is one smooth bump about two letters wide,
+    // one smooth bump on the touched letter and its springs,
     // partly shared and partly letter by letter, so the letters scramble without jittering
-    let j = 0; for (let i = 1; i < N; i++) if (Math.abs(cx[i] - x) < Math.abs(cx[j] - x)) j = i;
     const dir = {}; F.forEach((f) => { z = 3.99 * z * (1 - z); dir[f] = z - 0.5; });
+    const line = (i) => Math.abs(py[i] - py[j]) > 0.5 * (sp[j].offsetHeight || 40) ? 0.25 : 1;
     for (let i = Math.max(0, j - 3); i <= Math.min(N - 1, j + 3); i++) {
-      const g = Math.exp(-((i - j) ** 2) / 2.5) * strength;
+      const g = Math.exp(-((i - j) ** 2) / 2.5) * line(i) * strength;
       F.forEach((f) => { z = 3.99 * z * (1 - z); v[f][i] += (0.5 * dir[f] + 0.7 * (z - 0.5)) * 0.34 * g; });
     }
     active = true; idle = 0;
@@ -423,12 +438,12 @@ VIZ.scatterName = function (el, area) {
     F.forEach((f) => {
       const U = u[f], V = v[f];
       for (let i = 0; i < N; i++) {
-        const L = (i > 0 ? U[i - 1] : U[i]) + (i < N - 1 ? U[i + 1] : U[i]) - 2 * U[i];
+        let L = 0; for (const [j, w] of nb[i]) L += w * (U[j] - U[i]);
         V[i] += K * L - W0 * U[i] - G * V[i];
       }
       // damp neighbouring letters moving against each other (removes fast jitter, keeps the wave)
       const Vc = V.slice();
-      for (let i = 0; i < N; i++) V[i] += DV * ((i > 0 ? Vc[i - 1] : Vc[i]) + (i < N - 1 ? Vc[i + 1] : Vc[i]) - 2 * Vc[i]);
+      for (let i = 0; i < N; i++) { let L = 0; for (const [j, w] of nb[i]) L += w * (Vc[j] - Vc[i]); V[i] += DV * L; }
       for (let i = 0; i < N; i++) U[i] += V[i];
     });
   };
