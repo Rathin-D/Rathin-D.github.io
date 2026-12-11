@@ -43,7 +43,7 @@
   footer.className = "site-footer";
   footer.innerHTML = `
     <div class="wrap">
-      <div>© ${new Date().getFullYear()} ${P.name}, known as Rathin · <a href="mailto:${P.email}">${P.email}</a></div>
+      <div>© ${new Date().getFullYear()} ${P.name} · <a href="mailto:${P.email}">${P.email}</a></div>
       <div class="links">${P.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join("")}</div>
     </div>`;
   document.body.append(footer);
