@@ -18,4 +18,12 @@ window.THOUGHTS = [
     date: "Dec 2026",
     teaser: "How can machine learning help us do quantum physics better, and can quantum physics in turn teach us something about how machines learn?",
   },
+  {
+    id: "quantum-step-counter",
+    file: "thoughts/quantum-step-counter.md",
+    title: "The quantum step counter",
+    date: "Dec 2026",
+    kind: "essay",
+    teaser: "How do you measure chaos in a world where paths are not visible? An essay for everyone on the idea behind my PhD thesis, a staircase that counts how far a quantum state explores.",
+  },
 ];
