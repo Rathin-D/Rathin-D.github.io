@@ -327,3 +327,9 @@ section + section { border-top: 1px solid var(--line); }
 .post-fig figcaption { font-size: .9rem; color: var(--muted); margin-top: .6rem; }
 @media (max-width: 600px) { .post-fig .viz { height: 320px; } .post-fig .viz .hint { font-size: .66rem; } }
 @media (max-width: 600px) { .post-fig[data-viz="steps"] .readout { display: none; } }
+.post-fig .zeno-ctl { display: flex; align-items: center; gap: 10px; margin-top: .7rem; font-family: var(--mono); font-size: .78rem; color: var(--muted); }
+.post-fig .zeno-ctl input { flex: 1; max-width: 16rem; accent-color: var(--blue); }
+.post-fig .zeno-ctl b { color: var(--ink); font-weight: 500; min-width: 6.5em; }
+@media (max-width: 600px) { .post-fig[data-viz="zeno"] .readout { display: none; } }
+#talk-list .talk.extra { display: none; }
+#talk-list.all .talk.extra { display: grid; }

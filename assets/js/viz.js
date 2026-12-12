@@ -469,6 +469,92 @@ VIZ.scatterName = function (el, area) {
   })();
 };
 
+VIZ.zeno = function (canvas, readout, slider, label) {
+  /* The quantum Zeno effect on the Krylov staircase. A quantum state starts
+     on step 0 and spreads up the staircase under its Hamiltonian, a chain
+     with hopping b_n between neighbouring steps. Every tau time units we
+     ask "are you still on step 0?". We follow the average over all answers,
+     the density matrix rho, so each look removes the coherence between
+     step 0 and the other steps. Looking rarely lets the state climb.
+     Looking often keeps pinning it to step 0, and the walker barely moves. */
+  let ctx, W, H;
+  const N = 32, M = N * N, b = new Float64Array(N);
+  let zz = 0.31;
+  for (let n = 1; n < N; n++) { zz = 3.9 * zz * (1 - zz); b[n] = Math.min(2.4, 0.55 * Math.sqrt(n * (n + 1))) * (n > 3 ? 0.5 + 1.0 * zz : 1); }
+  const Hl = (A, i, j) => (i > 0 ? b[i] * A[(i - 1) * N + j] : 0) + (i < N - 1 ? b[i + 1] * A[(i + 1) * N + j] : 0);
+  const Hr = (A, i, j) => (j > 0 ? b[j] * A[i * N + j - 1] : 0) + (j < N - 1 ? b[j + 1] * A[i * N + j + 1] : 0);
+  // d rho / dt = -i [H, rho], rho = R + i I
+  function f(R, I, dR, dI) { for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const k = i * N + j; dR[k] = Hl(I, i, j) - Hr(I, i, j); dI[k] = -(Hl(R, i, j) - Hr(R, i, j)); } }
+  const k = Array.from({ length: 8 }, () => new Float64Array(M)), tR = new Float64Array(M), tI = new Float64Array(M);
+  function rk4(R, I, h) {
+    f(R, I, k[0], k[1]);
+    for (let q = 0; q < M; q++) { tR[q] = R[q] + h / 2 * k[0][q]; tI[q] = I[q] + h / 2 * k[1][q]; } f(tR, tI, k[2], k[3]);
+    for (let q = 0; q < M; q++) { tR[q] = R[q] + h / 2 * k[2][q]; tI[q] = I[q] + h / 2 * k[3][q]; } f(tR, tI, k[4], k[5]);
+    for (let q = 0; q < M; q++) { k[2][q] += k[4][q]; k[3][q] += k[5][q]; tR[q] = R[q] + h * k[4][q]; tI[q] = I[q] + h * k[5][q]; } f(tR, tI, k[4], k[5]);
+    for (let q = 0; q < M; q++) { R[q] += h / 6 * (k[0][q] + 2 * k[2][q] + k[4][q]); I[q] += h / 6 * (k[1][q] + 2 * k[3][q] + k[5][q]); }
+  }
+  const lookAt = (R, I) => { for (let j = 1; j < N; j++) { R[j] = I[j] = 0; R[j * N] = I[j * N] = 0; } };
+  const meanStep = (R) => { let K = 0; for (let n = 0; n < N; n++) K += n * R[n * N + n]; return K; };
+  const T = 16, DT = 0.01, SPEED = 0.04;
+  // the same state when nobody looks, for comparison
+  const ref = []; { const R = new Float64Array(M), I = new Float64Array(M); R[0] = 1; for (let s = 0; s <= T + 1e-9; s += DT) { if (Math.round(s / DT) % 5 === 0) ref.push(meanStep(R)); rk4(R, I, DT); } }
+  const refMax = Math.max(...ref);
+  const tauOf = () => { const v = slider ? +slider.value : 0.5; return 4 * Math.pow(0.012 / 4, v); };   // 0: every 4 time units, 1: every 0.012
+  let R, I, t, nextLook, hist, flashes, looks;
+  function start() { R = new Float64Array(M); I = new Float64Array(M); R[0] = 1; t = 0; nextLook = tauOf(); hist = []; flashes = []; looks = 0; }
+  start();
+  const showTau = () => { if (label) { const tau = tauOf(); label.textContent = tau >= 3.5 ? "almost never" : tau > 0.6 ? "rarely" : tau > 0.08 ? "often" : "constantly"; } };
+  showTau();
+  if (slider) slider.addEventListener("input", () => { showTau(); start(); });
+  function draw() {
+    let left = SPEED;
+    while (left > 1e-9) {
+      const h = Math.min(DT, left, nextLook - t);
+      if (h > 1e-9) { rk4(R, I, h); t += h; left -= h; }
+      if (t >= nextLook - 1e-9) { lookAt(R, I); looks++; nextLook = t + tauOf(); if (tauOf() > 0.15 || looks % 6 === 0) flashes.push({ a: 1 }); }
+    }
+    if (t > T) start();
+    const p = new Float64Array(N); for (let n = 0; n < N; n++) p[n] = Math.max(0, R[n * N + n]);
+    const K = meanStep(R);
+    hist.push([t, K]);
+    ctx.clearRect(0, 0, W, H);
+    const L = 20, Rx = W - 20, bottom = H - 22, stairTop = H * 0.5;
+    const sw = (Rx - L) / N, sh = (bottom - stairTop) / N;
+    for (let i = 0; i < N; i++) {
+      const x0 = L + i * sw, y0 = bottom - i * sh;
+      ctx.fillStyle = TH.paper2; ctx.fillRect(x0, y0, sw, bottom - y0);
+      ctx.strokeStyle = TH.ink; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + sw, y0); ctx.lineTo(x0 + sw, y0 - sh); ctx.stroke();
+      const hgt = Math.min(H * 0.3, p[i] * H * 0.9);
+      ctx.fillStyle = `rgba(${TH.blueRGB},${Math.min(0.9, 0.25 + p[i] * 4).toFixed(3)})`;
+      ctx.fillRect(x0 + 1.2, y0 - hgt, sw - 2.4, hgt);
+    }
+    // every look shows as a ring around step 0
+    const cx0 = L + sw / 2, cy0 = bottom - 14;
+    flashes.forEach((fl) => { fl.a -= 0.04; if (fl.a <= 0) return; ctx.strokeStyle = `rgba(194,65,12,${fl.a.toFixed(3)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx0, cy0, 8 + (1 - fl.a) * 20, 0, 7); ctx.stroke(); });
+    flashes = flashes.filter((fl) => fl.a > 0);
+    ctx.fillStyle = `rgb(${TH.blueRGB})`; ctx.beginPath(); ctx.arc(L + K * sw + sw / 2, bottom - K * sh - 10, 5, 0, 7); ctx.fill();
+    // average step over time, compared with nobody looking
+    const gx = 44, gy = 30, gw = Math.min(W * 0.55, 300), gh = H * 0.26;
+    ctx.fillStyle = TH.card; ctx.fillRect(gx, gy, gw, gh);
+    ctx.strokeStyle = TH.ink; ctx.lineWidth = 0.8; ctx.strokeRect(gx, gy, gw, gh);
+    const X = (s) => gx + (s / T) * gw, Y = (c) => gy + gh - Math.min(1, c / (refMax * 1.12)) * gh;
+    ctx.beginPath(); ref.forEach((c, i) => { const x = X(i * DT * 5), y = Y(c); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = TH.muted; ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); hist.forEach(([s, c], i) => (i ? ctx.lineTo(X(s), Y(c)) : ctx.moveTo(X(s), Y(c))));
+    ctx.strokeStyle = `rgb(${TH.blueRGB})`; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.fillStyle = TH.ink2; ctx.font = "11px IBM Plex Mono, monospace";
+    ctx.save(); ctx.translate(gx - 10, gy + gh / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center"; ctx.fillText("C(t)", 0, 0); ctx.restore();
+    ctx.textAlign = "right"; ctx.fillText("time", gx + gw, gy + gh + 14);
+    ctx.textAlign = "left"; ctx.fillStyle = TH.muted; ctx.fillText("- - nobody looks", gx, gy + gh + 14);
+    if (readout) readout.innerHTML = `average step <b>${K.toFixed(1)}</b>`;
+    requestAnimationFrame(draw);
+  }
+  function resize() { ({ x: ctx, w: W, h: H } = fitCanvas(canvas)); }
+  window.addEventListener("resize", resize);
+  resize(); draw();
+};
+
 /* ------------------------------------------------------------------
    5. Entanglement across time. A measured signal with two moments
    joined by an arc. Their correlation is shown as it changes.
