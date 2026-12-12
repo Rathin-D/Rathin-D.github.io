@@ -58,7 +58,7 @@ The site is open to search engines. `robots.txt` points them to `sitemap.xml`, w
 
 ## After editing
 
-Browsers keep copies of the CSS and JavaScript files for a few minutes. Each HTML file loads them with a version tag such as `site.js?v=20261212c`. After changing a CSS or JavaScript file, change that tag in all HTML files so visitors get the new version immediately.
+Browsers keep copies of the CSS and JavaScript files for a few minutes. Each HTML file loads them with a version tag such as `site.js?v=20261212d`. After changing a CSS or JavaScript file, change that tag in all HTML files so visitors get the new version immediately.
 
 ## New papers appear automatically
 
