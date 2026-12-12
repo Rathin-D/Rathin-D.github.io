@@ -310,3 +310,9 @@ section + section { border-top: 1px solid var(--line); }
   .theme-btn { width: 30px; height: 30px; }
 }
 @media (max-width: 370px) { .brand-name { font-size: .92rem; } .brand img { display: none; } }
+
+.news .news-img { float: right; margin: 2px 0 8px 18px; }
+.news .news-img img { width: 110px; height: auto; display: block; border-radius: 6px; border: 1px solid var(--line); transition: transform .25s; }
+.news .news-img:hover img { transform: scale(1.04); }
+.news li::after { content: ""; display: block; clear: both; }
+@media (max-width: 600px) { .news .news-img img { width: 90px; } }

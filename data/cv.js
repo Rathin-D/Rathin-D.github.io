@@ -7,6 +7,7 @@ window.CV = {
   positions: [
     { what: "Postdoctoral researcher, MIT Center for Theoretical Physics", where: "Massachusetts Institute of Technology, USA · group of Hong Liu", when: "Nov 2025 – present" },
     { what: "Postdoctoral researcher, Theoretical Physics", where: "Julius-Maximilians-Universität Würzburg, Germany · group of Johanna Erdmenger", when: "Nov 2025 – present" },
+    { what: "Friend of IAIFI", where: "NSF AI Institute for Artificial Intelligence and Fundamental Interactions, MIT, USA", when: "Sep 2026 – present" },
     { what: "Postdoctoral researcher, Particle Physics and Astrophysics", where: "Weizmann Institute of Science, Israel · group of Micha Berkooz", when: "Sep 2025 – Mar 2026" },
   ],
   education: [
@@ -44,7 +45,7 @@ window.CV = {
     { date: "Apr 2026", title: "Entanglement in time, a quasiprobability perspective", venue: "Group seminar, Theoretical Physics III, Universität Würzburg", city: "Würzburg", lat: 49.79, lon: 9.95, kind: "talk" },
     { date: "Apr 2026", title: "Entanglement in time, a quasiprobability perspective", venue: "Presidency University", city: "Kolkata", lat: 22.57, lon: 88.36, kind: "talk" },
     { date: "Jan 2026", title: "Timelike entanglement, from spectral chaos to eigenvector ergodicity", venue: "Ben-Gurion University of the Negev", city: "Beer Sheva", lat: 31.26, lon: 34.8, kind: "talk" },
-    { date: "May 2025", title: "Spread complexity for the planar limit of holography", venue: "Black Holes, Quantum Chaos, and Quantum Information", city: "", lat: null, lon: null, kind: "poster" },
+    { date: "May 2025", title: "Spread complexity for the planar limit of holography", venue: "Black Holes, Quantum Chaos, and Quantum Information", country: "Japan", city: "", lat: null, lon: null, kind: "poster" },
     { date: "May 2025", title: "Complexity in Krylov space, qubits, purifications and rotating strings", venue: "Yukawa Institute for Theoretical Physics, Kyoto", city: "Kyoto", lat: 35.03, lon: 135.78, kind: "talk" },
     { date: "Nov 2024", title: "Krylov state complexity in non-Hermitian systems", venue: "University of Luxembourg", city: "Luxembourg", lat: 49.61, lon: 6.13, kind: "talk" },
     { date: "Nov 2024", title: "Quantum chaos and complexity in Krylov space", venue: "University of Ljubljana", city: "Ljubljana", lat: 46.05, lon: 14.51, kind: "talk" },
@@ -62,8 +63,8 @@ window.CV = {
     { date: "Jan 2024", title: "Quantum chaos and complexity in triangular billiard systems", venue: "Iberian Strings 2024, University of Porto", city: "Porto", lat: 41.15, lon: -8.61, kind: "talk" },
     { date: "Nov 2023", title: "Krylov state complexity in non-Hermitian systems", venue: "Group seminar, Universität Würzburg", city: "Würzburg", lat: 49.79, lon: 9.95, kind: "talk" },
     { date: "Sep 2023", title: "Probing a hierarchy of quantum chaos through complexity, from donuts to Loch Ness monsters", venue: "YIPQS workshop, Yukawa Institute, Kyoto", city: "Kyoto", lat: 35.03, lon: 135.78, kind: "poster" },
-    { date: "Mar 2023", title: "Probing factorisation with geometric quantum discord", venue: "Quantum Information meets Gravity", city: "", lat: null, lon: null, kind: "poster" },
-    { date: "Mar 2023", title: "Probing factorisation with geometric quantum discord", venue: "ct.qmat Cluster Retreat", city: "", lat: null, lon: null, kind: "poster" },
+    { date: "Mar 2023", title: "Probing factorisation with geometric quantum discord", venue: "Quantum Information meets Gravity", country: "Germany", city: "", lat: null, lon: null, kind: "poster" },
+    { date: "Mar 2023", title: "Probing factorisation with geometric quantum discord", venue: "ct.qmat Cluster Retreat", country: "Germany", city: "", lat: null, lon: null, kind: "poster" },
     { date: "Jan 2023", title: "Geometric quantum discord as a probe of factorization", venue: "Group seminar, Universität Würzburg", city: "Würzburg", lat: 49.79, lon: 9.95, kind: "talk" },
     { date: "Dec 2022", title: "The “complexity” of detecting “quantum chaos”", venue: "Young Physicists' Meet, RKMRC Narendrapur", city: "Kolkata", lat: 22.47, lon: 88.4, kind: "talk" },
     { date: "Aug 2022", title: "Fuchsian groups in discrete holography", venue: "Physical Mathematics of Quantum Field Theory, UMass Amherst", city: "Amherst", lat: 42.39, lon: -72.53, kind: "talk" },
@@ -87,6 +88,7 @@ window.CV = {
     { what: "Mentor, Summer of Science, IIT Bombay", detail: "Mentored 15 students over three summers in quantum field theory, black hole thermodynamics, quantum information, particle physics and relativity.", when: "2021 – 2023" },
   ],
   service: [
+    { what: "Student outreach chair, European Club at MIT", detail: "Helping to organise the European Career Fair at MIT.", when: "Sep 2026 – present" },
     { what: "Referee", detail: "Journal of High Energy Physics, Nuclear Physics B, SciPost, APS Open Science.", when: "" },
     { what: "Outreach", detail: "Public science talks at high schools in Majhdia, West Bengal. Volunteered with the National Service Scheme at the Ramakrishna Mission Blind Boys Academy, and in the “Build Your Own Solar Lamp” workshop at IIT Bombay.", when: "" },
   ],

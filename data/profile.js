@@ -10,7 +10,7 @@ window.PROFILE = {
   position: "Postdoctoral researcher, MIT Center for Theoretical Physics and University of Würzburg",
   intro: [
     "I am a theoretical physicist working at the interface of quantum many-body physics, quantum information and gravity. My research focuses on quantum systems driven out of equilibrium, how they spread information, become chaotic and approach equilibrium, and on what quantum information reveals about the geometry of spacetime. I pursue these questions in condensed-matter and gravitational systems alike, and increasingly through machine learning, both as a tool for quantum physics and as a subject in its own right.",
-    "I am a DAAD PRIME postdoctoral fellow at the MIT Center for Theoretical Physics, a Leinweber Institute, in the group of Hong Liu, jointly with the University of Würzburg and the Würzburg-Dresden Cluster of Excellence ctd.qmat, where I did my PhD with Johanna Erdmenger.",
+    "I am a DAAD PRIME postdoctoral fellow at the MIT Center for Theoretical Physics, a Leinweber Institute, in the group of Hong Liu, jointly with the University of Würzburg and the Würzburg-Dresden Cluster of Excellence ctd.qmat, where I did my PhD with Johanna Erdmenger. I am also a Friend of IAIFI, the NSF AI Institute for Artificial Intelligence and Fundamental Interactions.",
   ],
   links: [
     { label: "MIT Physics", url: "https://physics.mit.edu/faculty/rathindra-das-nath/" },
@@ -87,6 +87,7 @@ window.THEMES = [
 
 // News on the home page. Newest first. Keep each item to one or two lines.
 window.NEWS = [
+  { date: "Feb 2027", until: "2027-03-01", img: "assets/img/ecf-2027-poster-thumb.webp", imgFull: "assets/img/ecf-2027-poster.webp", imgAlt: "Poster of the 31st European Career Fair at MIT", text: "<b>European Career Fair at MIT, February 25–28, 2027.</b> Student registration is now open, and everyone interested is welcome to join. As student outreach chair of the European Club at MIT, I am helping to organise it. <a href='https://euro-career.typeform.com/to/D8onCWEb?utm_source=personal_website#source=personal_website' target='_blank' rel='noopener'>Register here →</a>" },
   { date: "Dec 2026", text: "Two new papers under review, on <a href='paper-sqst.html'>stigmergic quantum state tomography</a> and on <a href='paper-qec.html'>quantum error correction with a learned local rule</a>." },
   { date: "Nov 2026", text: "Talk “Complexity beyond unitary evolution” at the <i>Open Quantum Universe</i> workshop at Penn State." },
   { date: "Oct 2026", text: "New paper on <a href='paper-lg.html'>exact operator bounds on Leggett–Garg violations</a>." },
