@@ -12,6 +12,8 @@ The subtlety is that these new-looking directions overlap. What seems new may se
 
 Once the staircase exists, the evolving state becomes a distribution over steps. You can then ask one simple question. On which steps is the state standing? If most of its weight stays near the bottom, the system keeps revisiting simple, familiar territory. If the weight climbs and spreads, the system keeps generating genuinely new structure. The average step number acts like an odometer for exploration in Hilbert space. We call it the spread complexity.
 
+I recently told the story of how this simple idea grew, in a short piece for *Nature Reviews Physics*, “[Complexity from minimal state spreading](paper-nrp.html)”.
+
 The first place I tested this odometer was a room with three walls, a [triangular quantum billiard](paper-billiards.html). Here a quantum wave reflects inside a triangle the way a classical ball would, except that it can also interfere and recombine. By changing only the angles, the corresponding classical billiard can be regular, chaotic, or somewhere in between.
 
 <figure class="post-fig" data-viz="billiard"><div class="viz"><canvas></canvas><div class="readout"></div><div class="hint">a triangular billiard · drag a corner</div></div><figcaption>Drag a corner to change the angles. Some triangles keep the ball on a few repeating paths, others send it everywhere.</figcaption></figure>
@@ -37,3 +39,5 @@ Finally, the staircase followed us into a setting where “complexity” is more
 We reformulated our Krylov staircase for the tiny, rotating strings of string theory. Spread complexity becomes a quantity that depends on space and time, tracking how the state explores new directions. We found a crisp geometric lesson. The rate at which our quantum staircase is climbed directly captures the geometry of how these strings propagate through curved spacetime. When the string runs in a compact loop, the complexity stays bounded. It is running laps rather than exploring an open plain.
 
 A triangle can turn into a maze. Looking at a system can freeze its timeline. And the rules that govern microscopic particles can mirror the mathematics of gravity. Across all these different worlds, one simple idea kept working. When the universe becomes too complicated to follow directly, build a staircase, and count the steps.
+
+<p class="further">Further reading. “<a href="paper-nrp.html">Complexity from minimal state spreading</a>”, <i>Nature Reviews Physics</i> 8, 476 (2026), and my <a href="paper-thesis.html">PhD thesis</a>.</p>
