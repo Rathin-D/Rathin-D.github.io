@@ -10,7 +10,7 @@ window.THOUGHTS = [
     title: "The quantum step counter",
     date: "Dec 2026",
     kind: "essay",
-    teaser: "How do you measure chaos in a world where paths are not visible? An essay for everyone on the idea behind my PhD thesis, a staircase that counts how far a quantum state explores.",
+    teaser: "How fast does quantum information spread, in chaotic and regular systems alike? An essay for everyone on the idea behind my PhD thesis, a staircase that counts how far a quantum state explores.",
   },
   {
     id: "entanglement-in-time",
