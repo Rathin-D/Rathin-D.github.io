@@ -10,6 +10,12 @@ window.CV = {
     { what: "Friend of IAIFI", where: "NSF AI Institute for Artificial Intelligence and Fundamental Interactions, MIT, USA", when: "Sep 2026 – present" },
     { what: "Postdoctoral researcher, Particle Physics and Astrophysics", where: "Weizmann Institute of Science, Israel · group of Micha Berkooz", when: "Sep 2025 – Mar 2026" },
   ],
+  skills: [
+    { what: "Machine learning for quantum systems", detail: "Learned local decoders for scalable quantum error correction, and quantum state tomography with many cooperating learning agents." },
+    { what: "Numerical methods", detail: "Krylov and Lanczos methods, exact diagonalisation and large-scale simulations on computing clusters, in Mathematica and Python." },
+    { what: "Quantum information and interacting many-body dynamics", detail: "Quantum chaos, spectral statistics, random matrix theory, out-of-time-order correlators, quantum complexity and quantum learning." },
+    { what: "Open and monitored quantum systems", detail: "Measurement-induced and non-Hermitian dynamics, mixed states and purification schemes." },
+  ],
   education: [
     { what: "PhD in Theoretical Physics", where: "Universität Würzburg · thesis “Quantum correlations and complexity: from spin chains to holography” · advisor Johanna Erdmenger", when: "2021 – 2025" },
     { what: "MSc in Physics", where: "Indian Institute of Technology Bombay · thesis on entanglement entropy, renormalisation and holography · advisor Urjit Yajnik", when: "2019 – 2021" },
