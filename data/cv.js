@@ -23,13 +23,13 @@ window.CV = {
   ],
   fellowships: [
     { what: "DAAD PRIME Fellowship", detail: "About EUR 145,000 over 18 months for research at the Weizmann Institute and MIT, with reintegration at Würzburg. 12 % success rate across all disciplines.", when: "2025 – 2027" },
-    { what: "DAAD Doctoral Fellowship", detail: "Fully funded four-year fellowship for PhD research at Würzburg.", when: "2021 – 2025" },
-    { what: "INSPIRE Scholarship for Higher Education", detail: "Department of Science and Technology, India, for ranking in the top 1 % of the higher-secondary examinations.", when: "2016 – 2021" },
+    { what: "DAAD Doctoral Fellowship", detail: "Fully funded four-year fellowship for PhD research at Würzburg, about EUR 70,000 in total.", when: "2021 – 2025" },
+    { what: "INSPIRE Scholarship for Higher Education", detail: "Department of Science and Technology, India, for ranking in the top 1 % of the higher-secondary examinations. INR 800,000 over five years for bachelor’s and master’s studies.", when: "2016 – 2021" },
   ],
   grants: [
-    { what: "ctd.qmat Cluster of Excellence grant", detail: "Research visit to the group of Tadashi Takayanagi, Yukawa Institute, Kyoto.", when: "May 2026" },
-    { what: "COST Action short-term scientific mission", detail: "International research visit coordinated with Saskia Demulder.", when: "Feb 2026" },
-    { what: "ct.qmat Cluster of Excellence grant", detail: "Research visit to the group of Tadashi Takayanagi, Yukawa Institute, Kyoto.", when: "Apr 2025" },
+    { what: "ctd.qmat Cluster of Excellence grant", detail: "EUR 2,000 for a research visit to the group of Tadashi Takayanagi, Yukawa Institute, Kyoto.", when: "May 2026" },
+    { what: "COST Action short-term scientific mission", detail: "EUR 2,850 for an international research visit coordinated with Saskia Demulder.", when: "Feb 2026" },
+    { what: "ct.qmat Cluster of Excellence grant", detail: "EUR 2,000 for a research visit to the group of Tadashi Takayanagi, Yukawa Institute, Kyoto.", when: "Apr 2025" },
   ],
   awards: [
     { what: "Best poster award", detail: "CT.QMAT24 international conference, Dresden, for “Chaos and integrability in triangular billiards”, among 98 posters.", when: "Sep 2024" },
