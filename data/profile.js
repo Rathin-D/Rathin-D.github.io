@@ -25,7 +25,7 @@ window.PROFILE = {
   // Papers on INSPIRE that should never be listed here (arXiv numbers or exact titles).
   hiddenPapers: ["2008.03280", "2004.13058"],
   inspireQuery: "a Das, Rathindra Nath",
-  goatcounter: "",
+  goatcounter: "rathin",
   // Set to true to show the Photography and travel page in the menu.
   showPhotography: false,
   // Put your CV as a PDF at this path. The download button appears only when the file exists.
