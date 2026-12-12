@@ -87,11 +87,11 @@ window.THEMES = [
 
 // News on the home page. Newest first. Keep each item to one or two lines.
 window.NEWS = [
+  { date: "Dec 2026", text: "Two new papers under review, on <a href='paper-sqst.html'>stigmergic quantum state tomography</a> and on <a href='paper-qec.html'>quantum error correction with a learned local rule</a>." },
   { date: "Nov 2026", text: "Talk “Complexity beyond unitary evolution” at the <i>Open Quantum Universe</i> workshop at Penn State." },
-  { date: "2026", text: "Two new papers under review, on <a href='paper-sqst.html'>stigmergic quantum state tomography</a> and on <a href='paper-qec.html'>quantum error correction with a learned local rule</a>." },
   { date: "Oct 2026", text: "New paper on <a href='paper-lg.html'>exact operator bounds on Leggett–Garg violations</a>." },
   { date: "Aug 2026", text: "My journal club piece <a href='paper-nrp.html'>Complexity from minimal state spreading</a> appeared in Nature Reviews Physics." },
-  { date: "Jun 2026", text: "Co-organised <i>Quantum Thermalization, Hydrodynamics and Gravity</i> at the Yukawa Institute, Kyoto University." },
+  { date: "Jun 2026", text: "Co-organised <a href='https://indico.yukawa.kyoto-u.ac.jp/event/86/' target='_blank' rel='noopener'><i>Quantum Thermalization, Hydrodynamics and Gravity</i></a> at the Yukawa Institute, Kyoto University." },
   { date: "Jun 2026", text: "Our photonic experiment <a href='paper-hyperbolic-exp.html'>observing hyperbolic spacetime dynamics</a> is on arXiv." },
   { date: "Jan 2026", text: "<a href='paper-purification.html'>Krylov complexity of purification</a> published in Physical Review Letters." },
   { date: "Nov 2025", text: "Started as a DAAD PRIME postdoctoral fellow at MIT and the University of Würzburg." },

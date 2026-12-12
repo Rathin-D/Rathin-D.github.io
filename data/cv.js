@@ -31,9 +31,11 @@ window.CV = {
     { what: "Dr. B. R. Ambedkar Medha Puraskar", detail: "Government of West Bengal, for the secondary examination.", when: "2014" },
   ],
   organised: [
-    { what: "Chaos, Information, and Gravity: The Next Quantum Frontiers", detail: "One-week COST-funded international conference, University of Ljubljana. Organising team secured EUR 13,000.", when: "2027" },
-    { what: "Quantum Thermalization, Hydrodynamics and Gravity", detail: "Yukawa Institute for Theoretical Physics, Kyoto University. Organising team secured JPY 2,500,000.", when: "Jun 2026" },
+    { what: "Chaos, Information, and Gravity: The Next Quantum Frontiers", detail: "One-week COST-funded international conference, University of Ljubljana, Slovenia. Organising team secured EUR 13,000.", when: "2027" },
+    { what: "<a href='https://indico.yukawa.kyoto-u.ac.jp/event/86/' target='_blank' rel='noopener'>Quantum Thermalization, Hydrodynamics and Gravity</a>", detail: "Yukawa Institute for Theoretical Physics, Kyoto University, Japan. Organising team secured JPY 2,500,000.", when: "Jun 2026" },
   ],
+  // country shown after each talk's venue, by city
+  country: { "State College": "USA", "Mainz": "Germany", "Kyoto": "Japan", "Würzburg": "Germany", "Kolkata": "India", "Beer Sheva": "Israel", "Luxembourg": "Luxembourg", "Ljubljana": "Slovenia", "Berlin": "Germany", "Hamburg": "Germany", "Dresden": "Germany", "Kraków": "Poland", "Waterloo": "Canada", "Berkeley": "USA", "Pasadena": "USA", "Cambridge MA": "USA", "Weimar": "Germany", "Porto": "Portugal", "Amherst": "USA", "Netherlands": "Netherlands" },
   // kind: "talk" or "poster"
   talks: [
     { date: "Nov 2026", title: "Complexity beyond unitary evolution", venue: "Open Quantum Universe workshop, Pennsylvania State University", city: "State College", lat: 40.79, lon: -77.86, kind: "talk" },
