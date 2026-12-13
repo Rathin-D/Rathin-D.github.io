@@ -78,10 +78,31 @@ for i, p in enumerate(papers):
 '''
     (ROOT / f"paper-{p['id']}.html").write_text(page_head(title, desc, url, extra) + body)
 
+
+# one static page per thought (thought-<id>.html), so link previews show the essay itself
+post = (ROOT / "post.html").read_text()
+for t in data["thoughts"]:
+    url = f"{SITE}thought-{t['id']}.html"
+    title = f"{t['title']} · Rathindra Nath Das"
+    img = f"assets/img/og-{t['id']}.png"
+    img_url = SITE + (img if (ROOT / img).exists() else "assets/img/og.png")
+    h = post
+    h = re.sub(r"<title>.*?</title>", f"<title>{esc(title)}</title>", h, count=1)
+    h = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{esc(t["teaser"])}">', h, count=1)
+    h = re.sub(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{esc(t["title"])}">', h, count=1)
+    h = re.sub(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{esc(t["teaser"])}">', h, count=1)
+    h = re.sub(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{url}">', h, count=1)
+    h = re.sub(r'<meta property="og:image" content="[^"]*">', f'<meta property="og:image" content="{img_url}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">', h, count=1)
+    h = re.sub(r'<meta name="twitter:image" content="[^"]*">', f'<meta name="twitter:image" content="{img_url}">', h, count=1)
+    h = h.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">', 1)
+    h = h.replace('<link rel="icon"', f'<link rel="canonical" href="{url}">\n<link rel="icon"', 1)
+    h = h.replace('<script src="data/profile.js', f'<script>window.POST_ID = {json.dumps(t["id"])};</script>\n<script src="data/profile.js', 1)
+    (ROOT / f"thought-{t['id']}.html").write_text(h)
+
 # sitemap
 urls = ["", "research.html", "papers.html", "thoughts.html", "cv.html"]
 urls += [f"paper-{p['id']}.html" for p in papers]
-urls += [f"post.html?id={t['id']}" for t in data["thoughts"]]
+urls += [f"thought-{t['id']}.html" for t in data["thoughts"]]
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + "".join(f"  <url><loc>{esc(SITE + u)}</loc></url>\n" for u in urls) + "</urlset>\n")
 print(f"built {len(papers)} paper pages and sitemap.xml with {len(urls)} addresses")
