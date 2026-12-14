@@ -65,6 +65,7 @@
 .st .in { border: 1px solid var(--line); padding: .6rem .6rem .5rem; height: 100%; display: flex; flex-direction: column; background: var(--paper); }
 .st svg { width: 100%; height: 4.4rem; display: block; margin-bottom: .45rem; }
 .st svg path { fill: rgba(var(--blue-rgb), .78); stroke: none; }
+.st svg path.disp { fill: none; stroke: var(--ink-2); stroke-width: .9; stroke-dasharray: 2.5 2; }
 .st .n { font-family: var(--serif-display); font-size: 1rem; line-height: 1.15; color: var(--ink); }
 .st .c { font-family: var(--mono); font-size: .66rem; color: var(--muted); margin-top: .2rem; }
 .st.on .in { border-color: var(--blue); background: linear-gradient(var(--blue-soft), var(--blue-soft)), var(--paper); }
@@ -152,6 +153,7 @@ const box = document.getElementById("globe"), cv = document.getElementById("cv")
 let ctx, W, R0, dpr;
 const proj = d3.geoOrthographic().clipAngle(90).precision(0.4);
 const path = d3.geoPath(proj);
+let DISPUTED = [], hatch = null;
 let rot = [-20, -28, 0], k = 1, target = null, spin = true, hover = null, sel = null, selPlace = null, land = [], byName = {};
 const fit = () => { dpr = Math.min(2, window.devicePixelRatio || 1); W = box.clientWidth; cv.width = W * dpr; cv.height = W * dpr; ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); R0 = W / 2 - 6; };
 fit(); window.addEventListener("resize", fit);
@@ -191,6 +193,14 @@ function draw() {
     c.fillStyle = !v ? T.land : (v === sel ? `rgba(${T.deep},.92)` : v === hover ? `rgba(${T.blue},.85)` : `rgba(${T.blue},.62)`);
     c.fill(); c.strokeStyle = v ? `rgba(${T.deep},.55)` : (T.dark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.08)"); c.lineWidth = .5; c.stroke();
   });
+  // disputed areas: neutral hatching and a dashed border
+  if (DISPUTED.length) {
+    if (!hatch || hatch.dark !== T.dark) { const h = document.createElement("canvas"); h.width = h.height = 6; const x = h.getContext("2d");
+      x.fillStyle = T.land; x.fillRect(0, 0, 6, 6); x.strokeStyle = T.dark ? "rgba(255,255,255,.35)" : "rgba(0,0,0,.28)"; x.lineWidth = 1;
+      x.beginPath(); x.moveTo(0, 6); x.lineTo(6, 0); x.moveTo(-1, 1); x.lineTo(1, -1); x.moveTo(5, 7); x.lineTo(7, 5); x.stroke();
+      hatch = c.createPattern(h, "repeat"); hatch.dark = T.dark; }
+    DISPUTED.forEach(d => { c.beginPath(); path(d); c.fillStyle = hatch; c.fill(); c.setLineDash([3, 2.5]); c.strokeStyle = T.dark ? "rgba(255,255,255,.75)" : "rgba(0,0,0,.6)"; c.lineWidth = .9; c.stroke(); c.setLineDash([]); });
+  }
   // night side, as it is right now
   c.beginPath(); path(night()); c.fillStyle = T.night; c.fill();
   // journey arc
@@ -318,9 +328,9 @@ document.getElementById("b-as").onclick = () => view(90, 30, 1.6);
 document.getElementById("b-all").onclick = () => { view(-rot[0], 25, 1); spin = true; };
 
 /* ---------- stamps, one per country ---------- */
-let INDIA = null;
-Promise.all([fetch("assets/vendor/countries-50m.json").then(r => r.json()), fetch("data/india-official.json").then(r => r.json()).catch(() => null)]).then(([w, ind]) => {
-  INDIA = ind;
+let INDIA = null, LEV = null;
+Promise.all([fetch("assets/vendor/countries-50m.json").then(r => r.json()), fetch("data/india-official.json").then(r => r.json()).catch(() => null), fetch("data/levant.json").then(r => r.json()).catch(() => null)]).then(([w, ind, lev]) => {
+  INDIA = ind; LEV = lev;
   // a few island pieces near the date line come out wound the wrong way, which d3 would draw as "everything except" that piece; turn those round
   const fixPoly = poly => d3.geoArea({ type: "Polygon", coordinates: poly }) > 2 * Math.PI ? poly.map(r => r.slice().reverse()) : poly;
   const rewind = f => { const g = f.geometry; if (g) g.coordinates = g.type === "Polygon" ? fixPoly(g.coordinates) : g.coordinates.map(fixPoly); return f; };
@@ -328,6 +338,9 @@ Promise.all([fetch("assets/vendor/countries-50m.json").then(r => r.json()), fetc
   // India's outline follows the official Survey of India boundary (data/india-official.json)
   const IN = land.find(f => f.properties.name === "India");
   if (IN && INDIA) { IN.geometry = INDIA; land = land.filter(f => f !== IN).concat(IN); } // drawn last, over its neighbours
+  // Israel within its internationally recognised lines; West Bank, Gaza and the Golan Heights drawn as disputed, with dashed borders
+  const IL = land.find(f => f.properties.name === "Israel");
+  if (IL && LEV) { IL.geometry = LEV.israel; DISPUTED = LEV.disputed.map(d => ({ type: "Feature", properties: { name: d.name }, geometry: d.geometry })); }
   land.forEach(f => { byName[f.properties.name] = f; const v = C.find(c => c.map === f.properties.name); if (v) f.visit = v; });
   document.getElementById("conts").innerHTML = conts.map(ct => `<div class="tv-cont"><h3>${ct} · ${C.filter(c => c.continent === ct).length}</h3><div class="tv-stamps">${
     C.filter(c => c.continent === ct).map(c => `<button class="st" data-c="${c.country}"><div class="in"><svg viewBox="0 0 100 70" data-m="${c.map}"></svg><div class="n">${c.country}</div><div class="c">${c.pl.length} ${c.pl.length === 1 ? "place" : "places"}</div></div></button>`).join("")
@@ -339,8 +352,10 @@ Promise.all([fetch("assets/vendor/countries-50m.json").then(r => r.json()), fetc
     if (f.geometry.type === "MultiPolygon") { const v = C.find(c => c.map === s.dataset.m), [clo, cla] = [d3.mean(v.pl, p => p.lon), d3.mean(v.pl, p => p.lat)];
       const keep = f.geometry.coordinates.filter(poly => d3.geoDistance(d3.geoCentroid({ type: "Polygon", coordinates: poly }), [clo, cla]) < .6);
       if (keep.length) g = { type: "Feature", geometry: { type: "MultiPolygon", coordinates: keep } }; }
-    const pr = d3.geoMercator().fitExtent([[6, 4], [94, 66]], g);
-    s.innerHTML = `<path d="${d3.geoPath(pr)(g)}"/>`;
+    const extra = s.dataset.m === "Israel" ? DISPUTED : [];
+    const pr = d3.geoMercator().fitExtent([[6, 4], [94, 66]], { type: "FeatureCollection", features: [g.type === "Feature" ? g : { type: "Feature", geometry: g.geometry || g }, ...extra] });
+    const gp = d3.geoPath(pr);
+    s.innerHTML = `<path d="${gp(g)}"/>` + extra.map(d => `<path class="disp" d="${gp(d)}"/>`).join("");
   });
   document.querySelectorAll(".st").forEach(s => s.addEventListener("click", () => {
     choose(C.find(c => c.country === s.dataset.c));

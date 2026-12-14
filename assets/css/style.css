@@ -199,6 +199,7 @@ section + section { border-top: 1px solid var(--line); }
 .talk .kind { font-family: var(--mono); font-size: .68rem; color: var(--blue); margin-left: 6px; }
 #map { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--card); margin-bottom: 18px; }
 #map .land { fill: var(--paper-3); stroke: var(--card); stroke-width: .5; }
+#map .land.disputed { stroke: var(--muted); stroke-width: .5; stroke-dasharray: 1.5 1.2; }
 #map .dot { fill: var(--blue); fill-opacity: .8; stroke: var(--card); stroke-width: 1; cursor: pointer; transition: r .2s; }
 #map .dot.hl { fill: var(--blue-deep); }
 #map .arc { fill: none; stroke: var(--blue); stroke-opacity: .25; stroke-width: 1; }
