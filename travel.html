@@ -103,8 +103,7 @@
     </div>
     <div class="tv-panel" id="panel"></div>
   </div>
-  <div id="conts"></div>
-  <p class="muted" style="font-size:.78rem;margin:2.4rem 0 3rem">Map data from Natural Earth. India boundary as per the Survey of India, via Datameet.</p>
+  <div id="conts" style="padding-bottom:3rem"></div>
 </div>
 
 <script src="data/profile.js?v=20261214a"></script>
@@ -123,10 +122,11 @@ const code = n => ({ "United States": "USA", "United Kingdom": "UK", "United Ara
 /* ---------- counters and small facts ---------- */
 const stats = [[C.length, "countries"], [ALL.length, "places"], [conts.length, "continents"]];
 document.getElementById("stats").innerHTML = stats.map(([n, l]) => `<div class="tv-stat"><b data-n="${n}">0</b><span>${l}</span></div>`).join("");
-const north = ALL.reduce((a, b) => (b.lat > a.lat ? b : a));
+const north = ALL.reduce((a, b) => (b.lat > a.lat ? b : a)), south = ALL.reduce((a, b) => (b.lat < a.lat ? b : a));
 const east = ALL.reduce((a, b) => (b.lon > a.lon ? b : a)), west = ALL.reduce((a, b) => (b.lon < a.lon ? b : a));
 const facts = [
   `farthest north <i>${north.name}</i> ${north.lat.toFixed(1)}° N`,
+  `farthest south <i>${south.name}</i> ${Math.abs(south.lat).toFixed(1)}° ${south.lat >= 0 ? "N" : "S"}`,
   `farthest east <i>${east.name}</i> ${east.lon.toFixed(1)}° E`,
   `farthest west <i>${west.name}</i> ${Math.abs(west.lon).toFixed(1)}° W`,
   `from <i>430 m below</i> sea level at the Dead Sea to <i>3,883 m above</i> it on the Klein Matterhorn`,

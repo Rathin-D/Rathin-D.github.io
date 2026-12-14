@@ -67,3 +67,7 @@ Any paper that is not yet in `data/papers.js` is shown automatically, with its a
 To give it your own description, theme and paper page, add an entry for it to
 `data/papers.js` (with its `arxiv` number) and run `python3 tools/build_pages.py`.
 To keep a paper off the site for good, add its arXiv number to `hiddenPapers` in `data/profile.js`.
+
+## Map data
+
+World map from Natural Earth (public domain), via world-atlas. India outline in `data/india-official.json` from the Datameet maps project, Survey of India boundary (CC BY-SA 2.5).
