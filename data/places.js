@@ -20,13 +20,13 @@ window.PLACES = [
       ["Grainau", 47.48, 11.02], ["Zugspitze", 47.42, 10.99, "peak"]] },
   { country: "Greece", continent: "Europe", places: [["Athens", 37.98, 23.73]] },
   { country: "Iceland", continent: "Europe", places: [["Reykjavik", 64.15, -21.94]] },
-  { country: "Italy", continent: "Europe", places: [["Florence", 43.77, 11.26], ["Bolzano", 46.50, 11.35], ["Ritten", 46.54, 11.45]] },
+  { country: "Italy", continent: "Europe", places: [["Florence", 43.77, 11.26], ["Bolzano", 46.50, 11.35], ["Ritten", 46.54, 11.45], ["Rittner Horn", 46.60, 11.46, "peak"]] },
   { country: "Luxembourg", continent: "Europe", places: [["Luxembourg City", 49.61, 6.13]] },
   { country: "Netherlands", continent: "Europe", places: [["Amsterdam", 52.37, 4.90], ["Wijk aan Zee", 52.49, 4.59]] },
   { country: "Norway", continent: "Europe", places: [["Tromsø", 69.65, 18.96]] },
   { country: "Poland", continent: "Europe", places: [["Kraków", 50.06, 19.94]] },
   { country: "Portugal", continent: "Europe", places: [["Porto", 41.15, -8.61]] },
-  { country: "Romania", continent: "Europe", places: [["Bucharest", 44.43, 26.10], ["Bran", 45.52, 25.37]] },
+  { country: "Romania", continent: "Europe", places: [["Bucharest", 44.43, 26.10], ["Brașov", 45.64, 25.59], ["Bran", 45.52, 25.37]] },
   { country: "Slovenia", continent: "Europe", places: [["Ljubljana", 46.06, 14.51]] },
   { country: "Spain", continent: "Europe", places: [["Madrid", 40.42, -3.70]] },
   { country: "Switzerland", continent: "Europe", places: [
@@ -56,4 +56,11 @@ window.JOURNEY = [
   ["Germany", "Würzburg", "PhD"],
   ["Israel", "Rehovot", "postdoc"],
   ["United States", "Boston", "now"],
+];
+
+// Mountain ranges I have seen, written on the globe when zoomed in: [name, latitude, longitude, note].
+window.RANGES = [
+  ["Alps", 46.6, 9.6, "the Swiss side from Jungfrau and Grindelwald, the French side from Chamonix and Mont Blanc, the German side from Garmisch"],
+  ["Dolomites", 46.45, 11.85, "the Italian side, from Bolzano and the Rittner Horn"],
+  ["Carpathians", 45.55, 25.2, "around Brașov and Bran"],
 ];

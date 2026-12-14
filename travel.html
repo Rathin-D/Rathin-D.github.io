@@ -131,6 +131,7 @@ const facts = [
   `farthest east <i>${east.name}</i> ${east.lon.toFixed(1)}° E`,
   `farthest west <i>${west.name}</i> ${Math.abs(west.lon).toFixed(1)}° W`,
   `from <i>430 m below</i> sea level at the Dead Sea to <i>3,883 m above</i> it on the Klein Matterhorn`,
+  `mountains <i>the Alps</i> from the Swiss, French, Italian and German sides, <i>the Dolomites</i> and <i>the Carpathians</i>`,
 ];
 document.getElementById("facts").innerHTML = facts.map(f => `<span class="tv-fact">${f}</span>`).join("");
 const io = new IntersectionObserver(es => es.forEach(e => {
@@ -225,6 +226,12 @@ function draw() {
     c.beginPath(); c.arc(x, y, on ? r * 1.5 : r, 0, 7);
     c.fillStyle = lit ? "#FFE6A8" : "#fff"; c.fill(); c.strokeStyle = lit ? "rgba(140,90,0,.6)" : `rgb(${T.deep})`; c.lineWidth = 1.1; c.stroke();
   });
+  // mountain ranges, written softly when zoomed in
+  if (k > 2.2) { c.font = "italic 13px Fraunces, Georgia, serif"; c.textAlign = "center";
+    const off = { Alps: [-30, -16], Dolomites: [34, 22], Carpathians: [0, 20] };
+    (window.RANGES || []).forEach(([n, la, lo]) => { if (d3.geoDistance([lo, la], ctr) > Math.PI / 2 - .05) return; const [x, y] = proj([lo, la]), [dx, dy] = off[n] || [0, 18];
+      c.lineWidth = 3; c.strokeStyle = T.dark ? "rgba(0,0,0,.6)" : "rgba(255,255,255,.85)"; c.strokeText(n, x + dx, y + dy);
+      c.fillStyle = T.dark ? "#fff" : "#2b2b2b"; c.fillText(n, x + dx, y + dy); }); }
   // small labels on the journey places
   c.font = "500 11px IBM Plex Mono, monospace"; c.textAlign = "left";
   J.forEach((p, i) => { if (!p.vis) return; const t = `${p.tag} · ${p.name}`;
