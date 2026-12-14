@@ -52,7 +52,7 @@ document.getElementById('cv').innerHTML =
   sec('Grants', CV.grants.map(item).join('')) +
   sec('Awards', CV.awards.map(item).join('')) +
   sec('Conferences organised', CV.organised.map(item).join('')) +
-  sec('Talks and posters', `<p class="muted">${nT} talks and ${nP} posters in ${cities.size} cities. Hover over a dot or a talk. Scroll, pinch or use the buttons to zoom, and drag to move.</p><div class="map-tools"><button class="chip" id="z-in">zoom in</button><button class="chip" id="z-out">zoom out</button><button class="chip" id="z-eu">Europe</button><button class="chip" id="z-us">North America</button><button class="chip" id="z-as">Asia</button><button class="chip" id="z-all">whole world</button></div><svg id="map" viewBox="0 0 960 470"></svg><div class="map-tip" id="tip">&nbsp;</div>` +
+  sec('Talks and posters', `<p class="muted">${nT} talks and ${nP} posters in ${cities.size} cities. Hover over a dot or a talk. Scroll, pinch or use the buttons to zoom, and drag to move.</p><div class="map-tools"><button class="chip" id="z-in">zoom in</button><button class="chip" id="z-out">zoom out</button><button class="chip" id="z-eu">Europe</button><button class="chip" id="z-us">North America</button><button class="chip" id="z-as">Asia</button><button class="chip" id="z-all">whole world</button></div><svg id="map" viewBox="0 0 960 470"></svg><div class="map-tip" id="tip">&nbsp;</div><p class="muted" style="font-size:.75rem;margin-top:.4rem">Map data from Natural Earth. India boundary as per the Survey of India, via Datameet.</p>` +
     `<div id="talk-list">` + talks.map((t, i) => `<div class="talk${t.top ? '' : ' extra'}" data-i="${i}"><span class="when">${t.date}</span><span><span class="ti">${t.title}</span><span class="kind">${t.kind}</span><br><span class="muted">${t.venue}${(() => { const c = t.country || (CV.country || {})[t.city]; return c && !t.venue.includes(c) ? ', ' + c : ''; })()}</span></span></div>`).join('') + `</div><button class="chip" id="talks-all" style="margin-top:14px">show all ${talks.length} talks and posters ↓</button>`) +
   sec('Research visits', CV.visits.map(item).join('')) +
   sec('Teaching and mentoring', CV.teaching.map(item).join('')) +
@@ -85,8 +85,12 @@ document.getElementById('z-eu').onclick = () => goTo(11, 49.5, 5.5);
 document.getElementById('z-us').onclick = () => goTo(-95, 40, 2.6);
 document.getElementById('z-as').onclick = () => goTo(100, 30, 2.4);
 document.getElementById('z-all').onclick = () => svg.transition().duration(750).call(zoom.transform, d3.zoomIdentity);
-fetch('assets/vendor/countries-110m.json').then(r => r.json()).then(w => {
-  const feats = topojson.feature(w, w.objects.countries).features;
+Promise.all([fetch('assets/vendor/countries-50m.json').then(r => r.json()), fetch('data/india-official.json').then(r => r.json()).catch(() => null)]).then(([w, india]) => {
+  // fix the few island pieces wound the wrong way, and draw India with its official Survey of India boundary, over its neighbours
+  const fixPoly = poly => d3.geoArea({ type: 'Polygon', coordinates: poly }) > 2 * Math.PI ? poly.map(r => r.slice().reverse()) : poly;
+  let feats = topojson.feature(w, w.objects.countries).features.map(f => { const g = f.geometry; if (g) g.coordinates = g.type === 'Polygon' ? fixPoly(g.coordinates) : g.coordinates.map(fixPoly); return f; });
+  const IN = feats.find(f => f.properties.name === 'India');
+  if (IN && india) { IN.geometry = india; feats = feats.filter(f => f !== IN).concat(IN); }
   G.append('g').selectAll('path').data(feats).join('path').attr('class', 'land').attr('d', path);
   const LG = G.append('g');
   const byCity = d3.groups(talks.map((t, i) => ({...t, i})).filter(t => t.lat != null), t => t.city);
