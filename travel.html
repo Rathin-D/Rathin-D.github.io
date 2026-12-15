@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Travel diary · Rathindra Nath Das</title>
+<meta name="description" content="Every country and place Rathindra Nath Das has been to, on a turning globe with postcards.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Travel diary · Rathindra Nath Das">
+<meta property="og:description" content="Every country and place I have been to, on a turning globe with postcards.">
+<meta property="og:image" content="https://rathin-d.github.io/assets/img/og.png">
+<meta property="og:url" content="https://rathin-d.github.io/travel.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://rathin-d.github.io/travel.html">
+<link rel="icon" href="assets/img/butterfly.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=DM+Sans:wght@600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css?v=20261214a">
+<style>
+/* ---- counters ---- */
+.tv-stats { display: flex; flex-wrap: wrap; gap: 2.2rem 3.2rem; margin: 1.6rem 0 .4rem; }
+.tv-stat b { display: block; font-family: var(--serif-display); font-weight: 400; font-size: 3.2rem; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tv-stat span { font-family: var(--mono); font-size: .78rem; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.tv-facts { display: flex; flex-wrap: wrap; gap: .5rem .9rem; margin-top: 1.4rem; }
+.tv-fact { font-family: var(--mono); font-size: .78rem; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: .35rem .8rem; background: var(--card); }
+.tv-fact i { color: var(--blue); font-style: normal; }
+
+/* ---- globe and postcards ---- */
+.tv-main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2.4rem; align-items: start; margin-top: 1.2rem; }
+.tv-globe { position: relative; aspect-ratio: 1 / 1; width: 100%; max-width: 40rem; margin: 0 auto; touch-action: none; cursor: grab; }
+.tv-globe:active { cursor: grabbing; }
+.tv-globe canvas { width: 100%; height: 100%; display: block; }
+.tv-tip { position: absolute; pointer-events: none; font-family: var(--mono); font-size: .74rem; background: var(--ink); color: var(--paper); padding: .25rem .55rem; border-radius: 6px; transform: translate(-50%, -150%); white-space: nowrap; opacity: 0; transition: opacity .15s; }
+.tv-ctl { display: flex; gap: .5rem; justify-content: center; align-items: center; margin-top: .6rem; flex-wrap: wrap; }
+.tv-ctl button { font-family: var(--mono); font-size: .78rem; color: var(--ink-2); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: .35rem .8rem; cursor: pointer; }
+.tv-ctl button:hover { color: var(--blue); border-color: var(--blue); }
+.tv-hint { text-align: center; font-family: var(--mono); font-size: .72rem; color: var(--muted); margin-top: .5rem; }
+.tv-legend { display: inline-flex; align-items: center; gap: .4rem; margin: 0 .5rem; }
+.tv-legend s { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; text-decoration: none; }
+
+.tv-panel { min-height: 24rem; }
+.tv-panel h2 { margin: .1rem 0 .2rem; }
+.tv-panel .sub { font-family: var(--mono); font-size: .78rem; color: var(--muted); margin-bottom: 1.1rem; }
+.tv-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: 1rem; }
+.pc { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.15rem 1rem .9rem; overflow: hidden; transition: transform .25s, box-shadow .25s; animation: pcIn .5s both; }
+.pc::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: repeating-linear-gradient(-45deg, #C0392B 0 9px, transparent 9px 18px, var(--blue) 18px 27px, transparent 27px 36px); opacity: .85; }
+.pc:hover { transform: translateY(-3px) rotate(-.4deg); box-shadow: 0 10px 24px rgba(var(--ink-rgb), .08); }
+.pc.on { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+.pc img { width: calc(100% + 2rem); margin: -1.15rem -1rem .8rem; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.pc .nm { font-family: var(--serif-display); font-size: 1.3rem; line-height: 1.15; color: var(--ink); padding-right: 3rem; }
+.pc .co { font-family: var(--mono); font-size: .7rem; color: var(--muted); margin-top: .45rem; letter-spacing: .02em; }
+.pc .kd { font-family: var(--mono); font-size: .68rem; color: var(--blue); margin-top: .25rem; text-transform: uppercase; letter-spacing: .08em; }
+.pc .pm { position: absolute; right: .7rem; top: .9rem; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1.5px dashed rgba(var(--blue-rgb), .55); display: grid; place-items: center; font-family: var(--mono); font-size: .58rem; color: rgba(var(--blue-rgb), .8); transform: rotate(-14deg); text-align: center; line-height: 1.05; }
+@keyframes pcIn { from { opacity: 0; transform: translateY(10px) rotate(1deg); } to { opacity: 1; transform: none; } }
+
+/* ---- stamps ---- */
+.tv-cont { margin-top: 2.6rem; }
+.tv-cont h3 { font-family: var(--mono); font-weight: 400; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 1rem; }
+.tv-stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)); gap: 1.1rem; }
+.st { position: relative; padding: 8px; border: none; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: radial-gradient(circle at 6px 6px, transparent 3.2px, var(--card) 3.7px) -6px -6px / 12px 12px;
+  filter: drop-shadow(0 1px 1.5px rgba(var(--ink-rgb), .16)); transition: transform .2s; }
+.st:hover { transform: translateY(-3px) rotate(-1.2deg); }
+.st .in { border: 1px solid var(--line); padding: .6rem .6rem .5rem; height: 100%; display: flex; flex-direction: column; background: var(--paper); }
+.st svg { width: 100%; height: 4.4rem; display: block; margin-bottom: .45rem; }
+.st svg path { fill: rgba(var(--blue-rgb), .78); stroke: none; }
+.st svg path.disp { fill: none; stroke: var(--ink-2); stroke-width: .9; stroke-dasharray: 2.5 2; }
+.st .n { font-family: var(--serif-display); font-size: 1rem; line-height: 1.15; color: var(--ink); }
+.st .c { font-family: var(--mono); font-size: .66rem; color: var(--muted); margin-top: .2rem; }
+.st.on .in { border-color: var(--blue); background: linear-gradient(var(--blue-soft), var(--blue-soft)), var(--paper); }
+
+@media (max-width: 860px) {
+  .tv-main { grid-template-columns: 1fr; }
+  .tv-stat b { font-size: 2.5rem; }
+  .tv-stats { gap: 1.4rem 2.2rem; }
+}
+</style>
+</head>
+<body data-page="travel">
+
+<div class="page-head"><div class="wrap">
+  <div class="label">travel</div>
+  <h1>Travel diary</h1>
+  <p class="lead" style="max-width:42em">Every country I have been to. A memoir of someone who loves to travel and see new places.</p>
+  <div class="tv-stats" id="stats"></div>
+  <div class="tv-facts" id="facts"></div>
+</div></div>
+
+<div class="wrap">
+  <div class="tv-main">
+    <div>
+      <div class="tv-globe" id="globe"><canvas id="cv"></canvas><div class="tv-tip" id="tip"></div></div>
+      <div class="tv-ctl">
+        <button id="b-in" aria-label="Zoom in">+</button>
+        <button id="b-out" aria-label="Zoom out">−</button>
+        <button id="b-eu">Europe</button>
+        <button id="b-am">Americas</button>
+        <button id="b-as">Asia</button>
+        <button id="b-all">Whole Earth</button>
+      </div>
+      <div class="tv-hint">Drag to turn the Earth · scroll, pinch or double-click to zoom · tap a country or a light ·
+        <span class="tv-legend"><s style="background:#F7C65B;box-shadow:0 0 6px #F7C65B"></s>after dark right now</span></div>
+    </div>
+    <div class="tv-panel" id="panel"></div>
+  </div>
+  <div id="conts" style="padding-bottom:3rem"></div>
+</div>
+
+<script src="data/profile.js?v=20261214a"></script>
+<script src="data/papers.js?v=20261214a"></script>
+<script src="assets/js/site.js?v=20261214a"></script>
+<script src="data/places.js?v=20261214a"></script>
+<script src="assets/vendor/d3.min.js"></script>
+<script src="assets/vendor/topojson-client.min.js"></script>
+<script>
+(() => {
+const C = PLACES.map(c => ({ ...c, map: c.map || c.country, pl: c.places.map(([name, lat, lon, kind, photo]) => ({ name, lat, lon, kind, photo, country: c.country })) }));
+const ALL = C.flatMap(c => c.pl);
+const conts = [...new Set(C.map(c => c.continent))];
+const code = n => ({ "United States": "USA", "United Kingdom": "UK", "United Arab Emirates": "UAE" })[n] || n.slice(0, 3).toUpperCase();
+
+/* ---------- counters and small facts ---------- */
+const stats = [[C.length, "countries"], [ALL.length, "places"], [conts.length, "continents"]];
+document.getElementById("stats").innerHTML = stats.map(([n, l]) => `<div class="tv-stat"><b data-n="${n}">0</b><span>${l}</span></div>`).join("");
+const north = ALL.reduce((a, b) => (b.lat > a.lat ? b : a)), south = ALL.reduce((a, b) => (b.lat < a.lat ? b : a));
+const east = ALL.reduce((a, b) => (b.lon > a.lon ? b : a)), west = ALL.reduce((a, b) => (b.lon < a.lon ? b : a));
+const facts = [
+  `farthest north <i>${north.name}</i> ${north.lat.toFixed(1)}° N`,
+  `farthest south <i>${south.name}</i> ${Math.abs(south.lat).toFixed(1)}° ${south.lat >= 0 ? "N" : "S"}`,
+  `farthest east <i>${east.name}</i> ${east.lon.toFixed(1)}° E`,
+  `farthest west <i>${west.name}</i> ${Math.abs(west.lon).toFixed(1)}° W`,
+  `from <i>430 m below</i> sea level at the Dead Sea to <i>3,883 m above</i> it on the Klein Matterhorn`,
+  `mountains <i>the Alps</i> from the Swiss, French, Italian and German sides, <i>the Dolomites</i> and <i>the Carpathians</i>`,
+];
+document.getElementById("facts").innerHTML = facts.map(f => `<span class="tv-fact">${f}</span>`).join("");
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; io.disconnect();
+  document.querySelectorAll(".tv-stat b").forEach(b => { const n = +b.dataset.n, t0 = performance.now();
+    (function f(t) { const k = Math.min(1, (t - t0) / 1400); b.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })(t0); });
+}));
+io.observe(document.getElementById("stats"));
+
+/* ---------- colours from the site theme ---------- */
+let T;
+const theme = () => { const s = getComputedStyle(document.documentElement), v = k => s.getPropertyValue(k).trim();
+  const dark = document.documentElement.dataset.theme === "dark";
+  T = { paper: v("--paper"), paper2: v("--paper-2"), paper3: v("--paper-3"), ink: v("--ink"), muted: v("--muted"), line: v("--line"), blue: v("--blue-rgb"), deep: v("--blue-deep-rgb"), dark,
+        ocean: dark ? "#0f1726" : "#EEF2F7", land: dark ? "#2a2f3a" : "#E2DED4", night: dark ? "rgba(0,0,0,.42)" : "rgba(14,24,48,.30)" }; };
+theme(); window.addEventListener("themechange", theme);
+
+/* ---------- the globe ---------- */
+const box = document.getElementById("globe"), cv = document.getElementById("cv"), tip = document.getElementById("tip");
+let ctx, W, R0, dpr;
+const proj = d3.geoOrthographic().clipAngle(90).precision(0.4);
+const path = d3.geoPath(proj);
+let DISPUTED = [], hatch = null;
+let rot = [-20, -28, 0], k = 1, target = null, spin = true, hover = null, sel = null, selPlace = null, land = [], byName = {};
+const fit = () => { dpr = Math.min(2, window.devicePixelRatio || 1); W = box.clientWidth; cv.width = W * dpr; cv.height = W * dpr; ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); R0 = W / 2 - 6; };
+fit(); window.addEventListener("resize", fit);
+
+// where the Sun is right now, so the night side of the Earth can be shaded
+function sun() {
+  const now = new Date(), d = (now - Date.UTC(now.getUTCFullYear(), 0, 0)) / 864e5;
+  const decl = -23.44 * Math.cos(2 * Math.PI / 365 * (d + 10));
+  const lon = -15 * (now.getUTCHours() + now.getUTCMinutes() / 60 - 12);
+  return [lon, decl];
+}
+const night = () => { const [lo, la] = sun(); return d3.geoCircle().center([lo + 180, -la]).radius(90)(); };
+const isNight = p => { const [lo, la] = sun(); return d3.geoDistance([p.lon, p.lat], [lo, la]) > Math.PI / 2; };
+
+// the journey line through the places that shaped my path
+const J = (window.JOURNEY || []).map(([c, n, tag]) => { const p = ALL.find(p => p.country === c && p.name === n); return p && Object.assign(p, { tag }); }).filter(Boolean);
+const journey = { type: "LineString", coordinates: J.map(p => [p.lon, p.lat]) };
+
+let dash = 0;
+function draw() {
+  if (target) { // smooth flight to a chosen place
+    const t = Math.min(1, (performance.now() - target.t0) / 1100), e = d3.easeCubicInOut(t);
+    rot = target.ri(e); k = target.ki(e); if (t >= 1) target = null;
+  } else if (spin) rot[0] += 0.06;
+  proj.scale(R0 * k).translate([W / 2, W / 2]).rotate(rot);
+  const c = ctx; path.context(c); c.clearRect(0, 0, W, W);
+  // ocean with a soft light from the upper left
+  const g = c.createRadialGradient(W * .38, W * .32, R0 * k * .1, W / 2, W / 2, R0 * k);
+  g.addColorStop(0, T.dark ? "#18233a" : "#F7F9FC"); g.addColorStop(1, T.ocean);
+  c.beginPath(); path({ type: "Sphere" }); c.fillStyle = g; c.fill();
+  c.beginPath(); path(d3.geoGraticule10()); c.strokeStyle = `rgba(${T.blue},.07)`; c.lineWidth = .6; c.stroke();
+  // countries
+  land.forEach(f => {
+    c.beginPath(); path(f);
+    const v = f.visit;
+    if (v) { c.fillStyle = T.land; c.fill(); } // solid base, so a country drawn over its neighbours shows no overlap
+    c.fillStyle = !v ? T.land : (v === sel ? `rgba(${T.deep},.92)` : v === hover ? `rgba(${T.blue},.85)` : `rgba(${T.blue},.62)`);
+    c.fill(); c.strokeStyle = v ? `rgba(${T.deep},.55)` : (T.dark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.08)"); c.lineWidth = .5; c.stroke();
+  });
+  // disputed areas: neutral hatching and a dashed border
+  if (DISPUTED.length) {
+    if (!hatch || hatch.dark !== T.dark) { const h = document.createElement("canvas"); h.width = h.height = 6; const x = h.getContext("2d");
+      x.fillStyle = T.land; x.fillRect(0, 0, 6, 6); x.strokeStyle = T.dark ? "rgba(255,255,255,.35)" : "rgba(0,0,0,.28)"; x.lineWidth = 1;
+      x.beginPath(); x.moveTo(0, 6); x.lineTo(6, 0); x.moveTo(-1, 1); x.lineTo(1, -1); x.moveTo(5, 7); x.lineTo(7, 5); x.stroke();
+      hatch = c.createPattern(h, "repeat"); hatch.dark = T.dark; }
+    DISPUTED.forEach(d => { c.beginPath(); path(d); c.fillStyle = hatch; c.fill(); c.setLineDash([3, 2.5]); c.strokeStyle = T.dark ? "rgba(255,255,255,.75)" : "rgba(0,0,0,.6)"; c.lineWidth = .9; c.stroke(); c.setLineDash([]); });
+  }
+  // night side, as it is right now
+  c.beginPath(); path(night()); c.fillStyle = T.night; c.fill();
+  // journey arc
+  dash = (dash + .35) % 24;
+  // a pale band under a dashed line, so the path stays visible over blue countries and the night side alike
+  c.beginPath(); path(journey); c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = 3.4; c.stroke();
+  c.beginPath(); path(journey); c.setLineDash([6, 6]); c.lineDashOffset = -dash; c.strokeStyle = "#D9961A"; c.lineWidth = 1.8; c.stroke(); c.setLineDash([]);
+  // places
+  const ctr = proj.invert([W / 2, W / 2]);
+  const r = Math.max(2, Math.min(4.2, 1.6 + k * .55));
+  ALL.forEach(p => {
+    p.vis = d3.geoDistance([p.lon, p.lat], ctr) < Math.PI / 2 - .02;
+    if (!p.vis) return;
+    const [x, y] = proj([p.lon, p.lat]); p.x = x; p.y = y;
+    const lit = isNight(p), on = p === selPlace || p === hover;
+    if (p.kind === "peak") {
+      c.beginPath(); c.moveTo(x, y - r * 1.5); c.lineTo(x + r * 1.3, y + r); c.lineTo(x - r * 1.3, y + r); c.closePath();
+      c.fillStyle = "#fff"; c.fill(); c.strokeStyle = `rgb(${T.deep})`; c.lineWidth = 1; c.stroke(); return;
+    }
+    if (lit) { const h = c.createRadialGradient(x, y, 0, x, y, r * 4); h.addColorStop(0, "rgba(255,214,120,.95)"); h.addColorStop(.35, "rgba(247,198,91,.45)"); h.addColorStop(1, "rgba(247,198,91,0)");
+      c.fillStyle = h; c.beginPath(); c.arc(x, y, r * 4, 0, 7); c.fill(); }
+    c.beginPath(); c.arc(x, y, on ? r * 1.5 : r, 0, 7);
+    c.fillStyle = lit ? "#FFE6A8" : "#fff"; c.fill(); c.strokeStyle = lit ? "rgba(140,90,0,.6)" : `rgb(${T.deep})`; c.lineWidth = 1.1; c.stroke();
+  });
+  // mountain ranges, written softly when zoomed in
+  if (k > 2.2) { c.font = "italic 13px Fraunces, Georgia, serif"; c.textAlign = "center";
+    const off = { Alps: [-30, -16], Dolomites: [34, 22], Carpathians: [0, 20] };
+    (window.RANGES || []).forEach(([n, la, lo]) => { if (d3.geoDistance([lo, la], ctr) > Math.PI / 2 - .05) return; const [x, y] = proj([lo, la]), [dx, dy] = off[n] || [0, 18];
+      c.lineWidth = 3; c.strokeStyle = T.dark ? "rgba(0,0,0,.6)" : "rgba(255,255,255,.85)"; c.strokeText(n, x + dx, y + dy);
+      c.fillStyle = T.dark ? "#fff" : "#2b2b2b"; c.fillText(n, x + dx, y + dy); }); }
+  // small labels on the journey places
+  c.font = "500 11px IBM Plex Mono, monospace"; c.textAlign = "left";
+  J.forEach((p, i) => { if (!p.vis) return; const t = `${p.tag} · ${p.name}`;
+    const w = c.measureText(t).width + 10; let lx = p.x + 8; if (lx + w > W - 2) lx = p.x - 8 - w; lx = Math.max(2, lx);
+    c.fillStyle = T.dark ? "rgba(20,24,32,.85)" : "rgba(255,255,255,.9)"; c.fillRect(lx, p.y - 17, w, 16);
+    c.fillStyle = T.dark ? "#fff" : T.ink; c.fillText(t, lx + 5, p.y - 5); });
+  // rim
+  c.beginPath(); path({ type: "Sphere" }); c.strokeStyle = `rgba(${T.deep},.35)`; c.lineWidth = 1; c.stroke();
+  requestAnimationFrame(draw);
+}
+
+function flyTo(lon, lat, kk) {
+  const r1 = [-lon, -lat, 0];
+  r1[0] = rot[0] + ((((r1[0] - rot[0]) % 360) + 540) % 360 - 180);
+  target = { t0: performance.now(), ri: d3.interpolate(rot.slice(), r1), ki: d3.interpolate(k, kk) };
+  spin = false;
+}
+function zoomFor(c) { // fit a country's places
+  const lats = c.pl.map(p => p.lat), lons = c.pl.map(p => p.lon);
+  const ext = Math.max(d3.max(lats) - d3.min(lats), (d3.max(lons) - d3.min(lons)) * Math.cos(d3.mean(lats) * Math.PI / 180), 3);
+  return Math.max(1.4, Math.min(4.5, 24 / ext));
+}
+
+/* ---------- picking with the pointer ---------- */
+function pick(ev) {
+  const b = cv.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
+  let best = null, bd = 12;
+  ALL.forEach(p => { if (!p.vis) return; const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = p; } });
+  if (best) return { place: best, x, y };
+  const ll = proj.invert([x, y]);
+  if (!ll || d3.geoDistance(ll, proj.invert([W / 2, W / 2])) > Math.PI / 2) return { x, y };
+  const f = land.slice().reverse().find(f => d3.geoContains(f, ll));
+  return { country: f && f.visit, x, y };
+}
+let down = null, moved = false;
+const KMAX = 14, ptrs = new Map(); let pinch = null;
+const zoomTo = kk => { target = null; k = Math.max(1, Math.min(KMAX, kk)); spin = false; };
+// zoom towards the point under the cursor or between two fingers
+const zoomAt = (kk, cx, cy) => { const k0 = k; zoomTo(kk); const ll = proj.invert([cx, cy]);
+  if (ll && k > k0) { const f = 1 - k0 / k; rot = [rot[0] + f * (((-ll[0] - rot[0]) % 360 + 540) % 360 - 180), Math.max(-80, Math.min(80, rot[1] + f * (-ll[1] - rot[1]))), 0]; } };
+cv.addEventListener("wheel", e => { e.preventDefault(); const b = cv.getBoundingClientRect();
+  zoomAt(k * Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0022)), e.clientX - b.left, e.clientY - b.top); }, { passive: false });
+cv.addEventListener("dblclick", e => { e.preventDefault(); const b = cv.getBoundingClientRect(), ll = proj.invert([e.clientX - b.left, e.clientY - b.top]);
+  if (ll) flyTo(ll[0], ll[1], Math.min(KMAX, k * 2)); });
+cv.addEventListener("pointerdown", e => { ptrs.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId); target = null;
+  if (ptrs.size === 2) { const [p, q] = [...ptrs.values()]; pinch = { d: Math.hypot(p[0] - q[0], p[1] - q[1]), k }; down = null; moved = true; return; }
+  down = [e.clientX, e.clientY, rot.slice()]; moved = false; });
+const lift = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; };
+cv.addEventListener("pointercancel", e => { lift(e); down = null; });
+cv.addEventListener("pointermove", e => {
+  if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pinch && ptrs.size === 2) { const [p, q] = [...ptrs.values()], b = cv.getBoundingClientRect();
+    zoomAt(pinch.k * Math.hypot(p[0] - q[0], p[1] - q[1]) / pinch.d, (p[0] + q[0]) / 2 - b.left, (p[1] + q[1]) / 2 - b.top); return; }
+  if (down) { const dx = e.clientX - down[0], dy = e.clientY - down[1];
+    if (Math.hypot(dx, dy) > 4) { moved = true; spin = false; const s = 70 / (R0 * k) * 1.6; rot = [down[2][0] + dx * s, Math.max(-80, Math.min(80, down[2][1] - dy * s)), 0]; }
+    return; }
+  const h = pick(e); hover = h.place || h.country || null;
+  if (h.place || h.country) { tip.textContent = h.place ? `${h.place.name}, ${h.place.country}` : `${h.country.country} · ${h.country.pl.length} ${h.country.pl.length === 1 ? "place" : "places"}`;
+    tip.style.left = h.x + "px"; tip.style.top = h.y + "px"; tip.style.opacity = 1; } else tip.style.opacity = 0;
+});
+cv.addEventListener("pointerleave", () => { hover = null; tip.style.opacity = 0; });
+cv.addEventListener("pointerup", e => {
+  lift(e); const was = down; down = null; if (!was || moved) return;
+  const h = pick(e);
+  if (h.place) choose(C.find(c => c.country === h.place.country), h.place);
+  else if (h.country) choose(h.country);
+});
+
+/* ---------- the panel with postcards ---------- */
+const panel = document.getElementById("panel");
+function intro() {
+  panel.innerHTML = `<div class="label">postcards</div><h2>Pick a place</h2><div class="sub">Tap any blue country on the globe, or a stamp below.</div>
+    <p class="muted" style="max-width:30em">Blue countries are the ones I have been to, and each dot is a town or city. The shaded half of the Earth is where it is night at this very moment, and there my places glow like city lights. The dashed line follows my own path, from my bachelor's in Kolkata and master's in Mumbai to my PhD in Würzburg, a postdoc in Rehovot, and Boston, where I live now.</p>`;
+}
+function choose(c, place) {
+  sel = c; selPlace = place || null;
+  const p0 = place || c.pl[0];
+  flyTo(place ? place.lon : d3.mean(c.pl, p => p.lon), place ? place.lat : d3.mean(c.pl, p => p.lat), place ? Math.max(zoomFor(c), 3) : zoomFor(c));
+  panel.innerHTML = `<div class="label">${c.continent}</div><h2>${c.country}</h2><div class="sub">${c.pl.length} ${c.pl.length === 1 ? "place" : "places"}</div>
+    <div class="tv-cards">${c.pl.map((p, i) => `<div class="pc${p === place ? " on" : ""}" data-i="${i}" style="animation-delay:${i * 45}ms">
+      ${p.photo ? `<img src="${p.photo}" alt="${p.name}" loading="lazy">` : ""}
+      <div class="pm">${code(c.country)}<br>✶</div>
+      <div class="nm">${p.name}</div>
+      <div class="co">${Math.abs(p.lat).toFixed(2)}° ${p.lat >= 0 ? "N" : "S"} · ${Math.abs(p.lon).toFixed(2)}° ${p.lon >= 0 ? "E" : "W"}</div>
+      ${p.kind ? `<div class="kd">${p.kind === "peak" ? "▲ mountain top" : "landscape"}</div>` : ""}
+    </div>`).join("")}</div>`;
+  panel.querySelectorAll(".pc").forEach(el => el.addEventListener("click", () => { const p = c.pl[+el.dataset.i]; selPlace = p; flyTo(p.lon, p.lat, Math.max(zoomFor(c), 3.2));
+    panel.querySelectorAll(".pc").forEach(x => x.classList.toggle("on", x === el)); }));
+  document.querySelectorAll(".st").forEach(s => s.classList.toggle("on", s.dataset.c === c.country));
+  if (window.innerWidth <= 860 && place) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+intro();
+
+/* ---------- controls ---------- */
+const view = (lon, lat, kk) => { sel = null; selPlace = null; flyTo(lon, lat, kk); intro(); document.querySelectorAll(".st").forEach(s => s.classList.remove("on")); };
+document.getElementById("b-in").onclick = () => { target = { t0: performance.now(), ri: d3.interpolate(rot.slice(), rot.slice()), ki: d3.interpolate(k, Math.min(KMAX, k * 1.7)) }; spin = false; };
+document.getElementById("b-out").onclick = () => { target = { t0: performance.now(), ri: d3.interpolate(rot.slice(), rot.slice()), ki: d3.interpolate(k, Math.max(1, k / 1.7)) }; };
+document.getElementById("b-eu").onclick = () => view(10, 50, 3.2);
+document.getElementById("b-am").onclick = () => view(-95, 40, 1.9);
+document.getElementById("b-as").onclick = () => view(90, 30, 1.6);
+document.getElementById("b-all").onclick = () => { view(-rot[0], 25, 1); spin = true; };
+
+/* ---------- stamps, one per country ---------- */
+let INDIA = null, LEV = null;
+Promise.all([fetch("assets/vendor/countries-50m.json").then(r => r.json()), fetch("data/india-official.json").then(r => r.json()).catch(() => null), fetch("data/levant.json").then(r => r.json()).catch(() => null)]).then(([w, ind, lev]) => {
+  INDIA = ind; LEV = lev;
+  // a few island pieces near the date line come out wound the wrong way, which d3 would draw as "everything except" that piece; turn those round
+  const fixPoly = poly => d3.geoArea({ type: "Polygon", coordinates: poly }) > 2 * Math.PI ? poly.map(r => r.slice().reverse()) : poly;
+  const rewind = f => { const g = f.geometry; if (g) g.coordinates = g.type === "Polygon" ? fixPoly(g.coordinates) : g.coordinates.map(fixPoly); return f; };
+  land = topojson.feature(w, w.objects.countries).features.map(rewind);
+  // India's outline follows the official Survey of India boundary (data/india-official.json)
+  const IN = land.find(f => f.properties.name === "India");
+  if (IN && INDIA) { IN.geometry = INDIA; land = land.filter(f => f !== IN).concat(IN); } // drawn last, over its neighbours
+  // Israel within its internationally recognised lines; West Bank, Gaza and the Golan Heights drawn as disputed, with dashed borders
+  const IL = land.find(f => f.properties.name === "Israel");
+  if (IL && LEV) { IL.geometry = LEV.israel; DISPUTED = LEV.disputed.map(d => ({ type: "Feature", properties: { name: d.name }, geometry: d.geometry })); }
+  land.forEach(f => { byName[f.properties.name] = f; const v = C.find(c => c.map === f.properties.name); if (v) f.visit = v; });
+  document.getElementById("conts").innerHTML = conts.map(ct => `<div class="tv-cont"><h3>${ct} · ${C.filter(c => c.continent === ct).length}</h3><div class="tv-stamps">${
+    C.filter(c => c.continent === ct).map(c => `<button class="st" data-c="${c.country}"><div class="in"><svg viewBox="0 0 100 70" data-m="${c.map}"></svg><div class="n">${c.country}</div><div class="c">${c.pl.length} ${c.pl.length === 1 ? "place" : "places"}</div></div></button>`).join("")
+  }</div></div>`).join("");
+  document.querySelectorAll(".st svg").forEach(s => {
+    const f = byName[s.dataset.m]; if (!f) return;
+    // trim far-away islands and territories so each stamp shows the country's main shape
+    let g = f;
+    if (f.geometry.type === "MultiPolygon") { const v = C.find(c => c.map === s.dataset.m), [clo, cla] = [d3.mean(v.pl, p => p.lon), d3.mean(v.pl, p => p.lat)];
+      const keep = f.geometry.coordinates.filter(poly => d3.geoDistance(d3.geoCentroid({ type: "Polygon", coordinates: poly }), [clo, cla]) < .6);
+      if (keep.length) g = { type: "Feature", geometry: { type: "MultiPolygon", coordinates: keep } }; }
+    const extra = s.dataset.m === "Israel" ? DISPUTED : [];
+    const pr = d3.geoMercator().fitExtent([[6, 4], [94, 66]], { type: "FeatureCollection", features: [g.type === "Feature" ? g : { type: "Feature", geometry: g.geometry || g }, ...extra] });
+    const gp = d3.geoPath(pr);
+    s.innerHTML = `<path d="${gp(g)}"/>` + extra.map(d => `<path class="disp" d="${gp(d)}"/>`).join("");
+  });
+  document.querySelectorAll(".st").forEach(s => s.addEventListener("click", () => {
+    choose(C.find(c => c.country === s.dataset.c));
+    document.getElementById("globe").scrollIntoView({ behavior: "smooth", block: "center" });
+  }));
+  requestAnimationFrame(draw);
+});
+})();
+</script>
+</body>
+</html>
