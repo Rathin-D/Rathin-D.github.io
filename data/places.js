@@ -45,6 +45,7 @@ window.PLACES = [
 
 // My own path, drawn as one dashed line across the globe: [country, place, short label].
 window.JOURNEY = [
+  ["India", "Krishnaganj", "school"],
   ["India", "Kolkata", "bachelor's"],
   ["India", "Mumbai", "master's"],
   ["Germany", "Würzburg", "PhD"],
@@ -57,4 +58,12 @@ window.RANGES = [
   ["Alps", 46.6, 9.6, "the Swiss side from Jungfrau and Grindelwald, the French side from Chamonix and Mont Blanc, the German side from Garmisch"],
   ["Dolomites", 46.45, 11.85, "the Italian side, from Bolzano and the Rittner Horn"],
   ["Carpathians", 45.55, 25.2, "around Brașov and Bran"],
+];
+
+// Where I come from: shown with a small house mark, not counted as travel. [name, latitude, longitude, label, note]
+window.ROOTS = [
+  ["Nabadwip", 23.41, 88.37, "home town"],
+  ["Khalboalia", 23.421, 88.676, "where I grew up"],
+  ["Krishnaganj", 23.4186, 88.6975, "school"],
+  ["Majhdia", 23.4149, 88.7196, "school"],
 ];
