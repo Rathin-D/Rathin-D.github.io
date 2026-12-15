@@ -58,6 +58,7 @@
 .pc .more { margin-top: .5rem; font-family: var(--mono); font-size: .72rem; color: var(--blue); background: none; border: none; padding: 0; cursor: pointer; }
 .pc.wide { grid-column: 1 / -1; }
 .pc.root::before { background: repeating-linear-gradient(-45deg, #D9961A 0 9px, transparent 9px 18px); }
+.pc.root .sch { font-size: .86rem; color: var(--muted); margin-top: .35rem; line-height: 1.35; padding-right: 3.4rem; }
 .pc.root .pm { border-color: rgba(176,120,10,.6); color: #9a6a08; font-size: 1.1rem; }
 .tv-story { font-family: var(--serif); font-size: 1.02rem; line-height: 1.6; color: var(--ink-2); margin: -.4rem 0 1.2rem; max-width: 40em; }
 .pc .kd { font-family: var(--mono); font-size: .68rem; color: var(--blue); margin-top: .25rem; text-transform: uppercase; letter-spacing: .08em; }
@@ -127,7 +128,7 @@
 (() => {
 const C = PLACES.map(c => ({ ...c, map: c.map || c.country, pl: c.places.map(([name, lat, lon, kind, photo, note]) => ({ name, lat, lon, kind, photo, note, country: c.country })) }));
 const ALL = C.flatMap(c => c.pl);
-const ROOTS = (window.ROOTS || []).map(([name, lat, lon, label, kind]) => ({ name, lat, lon, label, kind, country: "India", root: true }));
+const ROOTS = (window.ROOTS || []).map(([name, lat, lon, label, kind, schools]) => ({ name, lat, lon, label, kind, schools: schools || [], country: "India", root: true }));
 const conts = [...new Set(C.map(c => c.continent))];
 const code = n => ({ "United States": "USA", "United Kingdom": "UK", "United Arab Emirates": "UAE" })[n] || n.slice(0, 3).toUpperCase();
 
@@ -326,7 +327,7 @@ function choose(c, place) {
   sel = c; selPlace = place || null;
   const p0 = place || c.pl[0];
   flyTo(place ? place.lon : d3.mean(c.pl, p => p.lon), place ? place.lat : d3.mean(c.pl, p => p.lat), place ? Math.max(zoomFor(c), 3) : zoomFor(c));
-  panel.innerHTML = `<div class="label">${c.continent}</div><h2>${c.country}</h2><div class="sub">${c.pl.length} ${c.pl.length === 1 ? "place" : "places"}</div>${c.story ? `<p class="tv-story">${c.story}</p>` : ""}${c.country === "India" && ROOTS.length ? `<div class="label" style="margin:.2rem 0 .6rem">home and schools</div><div class="tv-cards" style="margin-bottom:1.6rem">${ROOTS.map(p => `<div class="pc root"><div class="pm">${p.kind === "home" ? "⌂" : "✎"}</div><div class="nm">${p.name}</div><div class="kd">${p.label}</div></div>`).join("")}</div><div class="label" style="margin:0 0 .6rem">travels</div>` : ""}
+  panel.innerHTML = `<div class="label">${c.continent}</div><h2>${c.country}</h2><div class="sub">${c.pl.length} ${c.pl.length === 1 ? "place" : "places"}</div>${c.story ? `<p class="tv-story">${c.story}</p>` : ""}${c.country === "India" && ROOTS.length ? `<div class="label" style="margin:.2rem 0 .6rem">home and schools</div><div class="tv-cards" style="margin-bottom:1.6rem">${ROOTS.map(p => `<div class="pc root"><div class="pm">${p.kind === "home" ? "⌂" : "✎"}</div><div class="nm">${p.name}</div><div class="kd">${p.label}</div>${p.schools.map(n => `<div class="sch">${n}</div>`).join("")}</div>`).join("")}</div><div class="label" style="margin:0 0 .6rem">travels</div>` : ""}
     <div class="tv-cards">${c.pl.map((p, i) => `<div class="pc${p === place ? " on" : ""}${p.note && p.note.length > 140 ? " wide" : ""}" data-i="${i}" style="animation-delay:${i * 45}ms">
       ${p.photo ? `<img src="${p.photo}" alt="${p.name}" loading="lazy">` : ""}
       <div class="pm">${code(c.country)}<br>✶</div>

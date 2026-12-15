@@ -60,10 +60,10 @@ window.RANGES = [
   ["Carpathians", 45.55, 25.2, "around Brașov and Bran"],
 ];
 
-// Home and schools: not counted as travel. [name, latitude, longitude, label, kind]
+// Home and schools: not counted as travel. [name, latitude, longitude, label, kind, schools]
 window.ROOTS = [
   ["Nabadwip", 23.41, 88.37, "home", "home"],
-  ["Khalboalia", 23.421, 88.676, "kindergarten", "school"],
-  ["Krishnaganj", 23.4186, 88.6975, "class 3 to 10", "school"],
-  ["Majhdia", 23.4149, 88.7196, "class 11 and 12", "school"],
+  ["Khalboalia", 23.421, 88.676, "kindergarten", "school", ["Ambedkar Shishu Niketan"]],
+  ["Krishnaganj", 23.4186, 88.6975, "class 3 to 10", "school", ["Krishnaganj GS Primary School, class 3 and 4", "Krishnaganj Anil Smriti High School, class 5 to 10"]],
+  ["Majhdia", 23.4149, 88.7196, "class 11 and 12", "school", ["Majhdia Rail Bazar High School"]],
 ];
