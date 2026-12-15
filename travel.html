@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=DM+Sans:wght@600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=20261215j">
+<link rel="stylesheet" href="assets/css/style.css?v=20261215k">
 <style>
 /* ---- counters ---- */
 .tv-stats { display: flex; flex-wrap: wrap; gap: 2.2rem 3.2rem; margin: 1.6rem 0 .4rem; }
@@ -73,7 +73,7 @@
 .st .in { border: 1px solid var(--line); padding: .6rem .6rem .5rem; height: 100%; display: flex; flex-direction: column; background: var(--paper); }
 .st svg { width: 100%; height: 4.4rem; display: block; margin-bottom: .45rem; }
 .st svg path { fill: rgba(var(--blue-rgb), .78); stroke: none; }
-.st svg path.disp { fill: none; stroke: var(--muted); stroke-opacity: .45; stroke-width: .6; stroke-dasharray: 1.5 1.5; }
+.st svg path.disp { fill: rgba(var(--blue-rgb), .28); stroke: var(--muted); stroke-opacity: .45; stroke-width: .6; stroke-dasharray: 1.5 1.5; }
 .st .n { font-family: var(--serif-display); font-size: 1rem; line-height: 1.15; color: var(--ink); }
 .st .c { font-family: var(--mono); font-size: .66rem; color: var(--muted); margin-top: .2rem; }
 .st.on .in { border-color: var(--blue); background: linear-gradient(var(--blue-soft), var(--blue-soft)), var(--paper); }
@@ -115,10 +115,10 @@
   <div id="conts" style="padding-bottom:3rem"></div>
 </div>
 
-<script src="data/profile.js?v=20261215j"></script>
-<script src="data/papers.js?v=20261215j"></script>
-<script src="assets/js/site.js?v=20261215j"></script>
-<script src="data/places.js?v=20261215j"></script>
+<script src="data/profile.js?v=20261215k"></script>
+<script src="data/papers.js?v=20261215k"></script>
+<script src="assets/js/site.js?v=20261215k"></script>
+<script src="data/places.js?v=20261215k"></script>
 <script src="assets/vendor/d3.min.js"></script>
 <script src="assets/vendor/topojson-client.min.js"></script>
 <script>
@@ -201,10 +201,10 @@ function draw() {
     c.fillStyle = !v ? T.land : (v === sel ? `rgba(${T.deep},.92)` : v === hover ? `rgba(${T.blue},.85)` : `rgba(${T.blue},.62)`);
     c.fill(); c.strokeStyle = v ? `rgba(${T.deep},.55)` : (T.dark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.08)"); c.lineWidth = .5; c.stroke();
   });
-  // disputed areas: plain land colour with a faint, fine dashed border
+  // disputed areas: a pale version of the blue, with a faint, fine dotted border
   if (DISPUTED.length) {
     c.lineDashOffset = 0; c.setLineDash([2, 2]);
-    DISPUTED.forEach(d => { c.beginPath(); path(d); c.fillStyle = T.land; c.fill(); c.strokeStyle = T.dark ? "rgba(255,255,255,.28)" : "rgba(0,0,0,.22)"; c.lineWidth = .6; c.stroke(); });
+    DISPUTED.forEach(d => { c.beginPath(); path(d); c.fillStyle = T.land; c.fill(); c.fillStyle = `rgba(${T.blue},.24)`; c.fill(); c.strokeStyle = T.dark ? "rgba(255,255,255,.28)" : "rgba(0,0,0,.22)"; c.lineWidth = .6; c.stroke(); });
     c.setLineDash([]);
   }
   // night side, as it is right now
