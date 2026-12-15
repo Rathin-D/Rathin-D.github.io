@@ -71,3 +71,8 @@ To keep a paper off the site for good, add its arXiv number to `hiddenPapers` in
 ## Map data
 
 World map from Natural Earth (public domain), via world-atlas. Israel and the disputed areas of West Bank, Gaza and the Golan Heights in `data/levant.json` from Natural Earth 10m. India outline in `data/india-official.json` from the Datameet maps project, Survey of India boundary (CC BY-SA 2.5).
+
+## Link previews
+
+Every page has its own preview card in `assets/img/og/`, so links shared on WhatsApp, LinkedIn or Facebook show that page.
+After adding a paper, a thought or a page, run `python3 tools/make_og.py` and then `python3 tools/build_pages.py`.

@@ -24,8 +24,19 @@ def esc(s): return html.escape(s, quote=True)
 def strip(s): return re.sub(r"<[^>]+>", "", s)
 def authors(lst): return ", ".join(f"<b>{esc(a)}</b>" if re.search(r"R\. ?N\. Das", a) else esc(a) for a in lst)
 
-def page_head(title, desc, url, extra=""):
+def og_image(h, name):
+    # each page gets its own link-preview card from assets/img/og (made by tools/make_og.py)
+    f = f"assets/img/og/{name}.jpg"
+    if not (ROOT / f).exists(): return h
+    img = SITE + f
+    h = re.sub(r'<meta property="og:image" content="[^"]*">(\n<meta property="og:image:(width|height)" content="\d+">)*',
+               f'<meta property="og:image" content="{img}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">', h, count=1)
+    h = re.sub(r'<meta name="twitter:image" content="[^"]*">', f'<meta name="twitter:image" content="{img}">', h, count=1)
+    return h
+
+def page_head(title, desc, url, extra="", og=None):
     h = re.sub(r"<title>.*?</title>", f"<title>{esc(title)}</title>", head)
+    if og: h = og_image(h, og)
     h = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{esc(desc)}">', h)
     h = re.sub(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{esc(title)}">', h)
     h = re.sub(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{esc(desc)}">', h)
@@ -76,7 +87,7 @@ for i, p in enumerate(papers):
 </body>
 </html>
 '''
-    (ROOT / f"paper-{p['id']}.html").write_text(page_head(title, desc, url, extra) + body)
+    (ROOT / f"paper-{p['id']}.html").write_text(page_head(title, desc, url, extra, og=f"paper-{p['id']}") + body)
 
 
 # one static page per thought (thought-<id>.html), so link previews show the essay itself
@@ -84,20 +95,22 @@ post = (ROOT / "post.html").read_text()
 for t in data["thoughts"]:
     url = f"{SITE}thought-{t['id']}.html"
     title = f"{t['title']} · Rathindra Nath Das"
-    img = f"assets/img/og-{t['id']}.png"
-    img_url = SITE + (img if (ROOT / img).exists() else "assets/img/og.png")
     h = post
     h = re.sub(r"<title>.*?</title>", f"<title>{esc(title)}</title>", h, count=1)
     h = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{esc(t["teaser"])}">', h, count=1)
     h = re.sub(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{esc(t["title"])}">', h, count=1)
     h = re.sub(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{esc(t["teaser"])}">', h, count=1)
     h = re.sub(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{url}">', h, count=1)
-    h = re.sub(r'<meta property="og:image" content="[^"]*">', f'<meta property="og:image" content="{img_url}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">', h, count=1)
-    h = re.sub(r'<meta name="twitter:image" content="[^"]*">', f'<meta name="twitter:image" content="{img_url}">', h, count=1)
+    h = og_image(h, f"thought-{t['id']}")
     h = h.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">', 1)
     h = h.replace('<link rel="icon"', f'<link rel="canonical" href="{url}">\n<link rel="icon"', 1)
     h = h.replace('<script src="data/profile.js', f'<script>window.POST_ID = {json.dumps(t["id"])};</script>\n<script src="data/profile.js', 1)
     (ROOT / f"thought-{t['id']}.html").write_text(h)
+
+# the main pages get their own preview cards too
+for name in ["research", "papers", "thoughts", "cv", "travel"]:
+    f = ROOT / f"{name}.html"; t = f.read_text(); n = og_image(t, name)
+    if n != t: f.write_text(n)
 
 # sitemap
 urls = ["", "research.html", "papers.html", "thoughts.html", "cv.html", "travel.html"]
