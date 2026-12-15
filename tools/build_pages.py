@@ -100,7 +100,7 @@ for t in data["thoughts"]:
     (ROOT / f"thought-{t['id']}.html").write_text(h)
 
 # sitemap
-urls = ["", "research.html", "papers.html", "thoughts.html", "cv.html"]
+urls = ["", "research.html", "papers.html", "thoughts.html", "cv.html", "travel.html"]
 urls += [f"paper-{p['id']}.html" for p in papers]
 urls += [f"thought-{t['id']}.html" for t in data["thoughts"]]
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

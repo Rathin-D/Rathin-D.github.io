@@ -1,8 +1,10 @@
 // ============================================================
 // EDIT ME — every country and place I have been to.
-// Each place: [name, latitude, longitude, kind?, photo?]
-//   kind: "peak" for a mountain top, "nature" for a landscape, leave out for a town.
-//   photo: a path such as "assets/photos/kyoto.jpg", shown on that place's postcard.
+// Each place: [name, latitude, longitude, kind, photo, note]; the last three are optional.
+//   kind: "peak" for a mountain top, "nature" for a landscape, "" for a town.
+//   photo: a path such as "assets/photos/kyoto.jpg", shown on that place's postcard, or "".
+//   note: a line or two of travel notes, shown on the postcard.
+//   Example: ["Grainau", 47.48, 11.02, "", "assets/photos/grainau.jpg", "A quiet village under the Zugspitze."]
 // Countries keep the names used by the world map, in `map`.
 // `tag` marks a place that matters on its own: shown on the globe with a small label.
 // ============================================================

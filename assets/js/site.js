@@ -15,7 +15,8 @@
     ["papers", "papers.html", "Papers"],
     ["thoughts", "thoughts.html", "Thoughts"],
     ["cv", "cv.html", "CV"],
-    ["photos", "photography.html", "Photography and travel"],
+    ["travel", "travel.html", "Travel"],
+    ["photos", "photography.html", "Photography"],
   ];
 
   const header = document.createElement("header");
