@@ -41,7 +41,7 @@ window.PLACES = [
       ["Berkeley", 37.87, -122.27], ["Princeton", 40.35, -74.66], ["State College", 40.79, -77.86], ["Amherst", 42.37, -72.52]] },
   { country: "Canada", continent: "Americas", places: [["Toronto", 43.65, -79.38], ["Waterloo", 43.46, -80.52]] },
   { country: "Ethiopia", continent: "Africa", places: [["Addis Ababa", 9.03, 38.74]] },
-  { country: "India", continent: "Asia", places: [["Kolkata", 22.57, 88.36], ["Delhi", 28.61, 77.21], ["Mumbai", 19.08, 72.88], ["Puri", 19.81, 85.83], ["Gangtok", 27.33, 88.61], ["Vellore", 12.92, 79.13]] },
+  { country: "India", continent: "Asia", places: [["Kolkata", 22.57, 88.36], ["Delhi", 28.61, 77.21], ["Mumbai", 19.08, 72.88], ["Puri", 19.81, 85.83], ["Gangtok", 27.33, 88.61], ["Vellore", 12.92, 79.13], ["Bhubaneswar", 20.30, 85.82], ["Dehradun", 30.32, 78.03], ["Mussoorie", 30.46, 78.07]] },
   { country: "Japan", continent: "Asia", places: [["Tokyo", 35.68, 139.69], ["Kyoto", 35.01, 135.77], ["Osaka", 34.69, 135.50]] },
   { country: "Vietnam", continent: "Asia", places: [["Ho Chi Minh City", 10.82, 106.63]] },
   { country: "China", continent: "Asia", places: [["Beijing", 39.90, 116.41]] },
@@ -57,7 +57,7 @@ window.JOURNEY = [
   ["India", "Mumbai", "master's"],
   ["Germany", "Würzburg", "PhD"],
   ["Israel", "Rehovot", "postdoc"],
-  ["United States", "Boston", "now"],
+  ["United States", "Boston", "postdoc, now"],
 ];
 
 // Mountain ranges I have seen, written on the globe when zoomed in: [name, latitude, longitude, note].
