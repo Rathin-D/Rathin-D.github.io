@@ -127,7 +127,7 @@
 (() => {
 const C = PLACES.map(c => ({ ...c, map: c.map || c.country, pl: c.places.map(([name, lat, lon, kind, photo, note]) => ({ name, lat, lon, kind, photo, note, country: c.country })) }));
 const ALL = C.flatMap(c => c.pl);
-const ROOTS = (window.ROOTS || []).map(([name, lat, lon, label, note]) => ({ name, lat, lon, label, note, country: "India", root: true }));
+const ROOTS = (window.ROOTS || []).map(([name, lat, lon, label, kind]) => ({ name, lat, lon, label, kind, country: "India", root: true }));
 const conts = [...new Set(C.map(c => c.continent))];
 const code = n => ({ "United States": "USA", "United Kingdom": "UK", "United Arab Emirates": "UAE" })[n] || n.slice(0, 3).toUpperCase();
 
@@ -238,6 +238,7 @@ function draw() {
   ROOTS.forEach(p => {
     p.vis = d3.geoDistance([p.lon, p.lat], ctr) < Math.PI / 2 - .02; if (!p.vis) return;
     const [x, y] = proj([p.lon, p.lat]); p.x = x; p.y = y; const h = r * 1.25, on = p === hover;
+    if (p.kind === "school") { c.beginPath(); c.moveTo(x, y - h); c.lineTo(x + h, y); c.lineTo(x, y + h); c.lineTo(x - h, y); c.closePath(); c.fillStyle = on ? "#F7C65B" : "#fff"; c.fill(); c.strokeStyle = "#8a5a00"; c.lineWidth = 1.1; c.stroke(); return; }
     c.beginPath(); c.moveTo(x, y - h * 1.5); c.lineTo(x + h * 1.2, y - h * .3); c.lineTo(x + h * .9, y - h * .3); c.lineTo(x + h * .9, y + h); c.lineTo(x - h * .9, y + h); c.lineTo(x - h * .9, y - h * .3); c.lineTo(x - h * 1.2, y - h * .3); c.closePath();
     c.fillStyle = on ? "#F7C65B" : "#fff"; c.fill(); c.strokeStyle = "#8a5a00"; c.lineWidth = 1.1; c.stroke();
   });
@@ -319,13 +320,13 @@ cv.addEventListener("pointerup", e => {
 const panel = document.getElementById("panel");
 function intro() {
   panel.innerHTML = `<div class="label">postcards</div><h2>Pick a place</h2><div class="sub">Tap any blue country on the globe, or a stamp below.</div>
-    <p class="muted" style="max-width:30em">Blue countries are the ones I have been to, and each dot is a town or city. The shaded half of the Earth is where it is night at this very moment, and there my places glow like city lights. The dashed line follows my own path, from my school days in Nadia, marked by small houses, to my bachelor's in Kolkata and master's in Mumbai to my PhD in Würzburg, a postdoc in Rehovot, and my postdoc in Boston, where I live now.</p>`;
+    <p class="muted" style="max-width:30em">Blue countries are the ones I have been to, and each dot is a town or city. The shaded half of the Earth is where it is night at this very moment, and there my places glow like city lights. The dashed line follows my own path, from my home in Nabadwip, marked with a small house, to my bachelor's in Kolkata and master's in Mumbai to my PhD in Würzburg, a postdoc in Rehovot, and my postdoc in Boston, where I live now.</p>`;
 }
 function choose(c, place) {
   sel = c; selPlace = place || null;
   const p0 = place || c.pl[0];
   flyTo(place ? place.lon : d3.mean(c.pl, p => p.lon), place ? place.lat : d3.mean(c.pl, p => p.lat), place ? Math.max(zoomFor(c), 3) : zoomFor(c));
-  panel.innerHTML = `<div class="label">${c.continent}</div><h2>${c.country}</h2><div class="sub">${c.pl.length} ${c.pl.length === 1 ? "place" : "places"}</div>${c.story ? `<p class="tv-story">${c.story}</p>` : ""}${c.country === "India" && ROOTS.length ? `<div class="label" style="margin:.2rem 0 .6rem">where I come from</div><div class="tv-cards" style="margin-bottom:1.6rem">${ROOTS.map(p => `<div class="pc root"><div class="pm">⌂</div><div class="nm">${p.name}</div><div class="kd">${p.label}</div>${p.note ? `<div class="nt"><p>${p.note}</p></div>` : ""}</div>`).join("")}</div><div class="label" style="margin:0 0 .6rem">travels</div>` : ""}
+  panel.innerHTML = `<div class="label">${c.continent}</div><h2>${c.country}</h2><div class="sub">${c.pl.length} ${c.pl.length === 1 ? "place" : "places"}</div>${c.story ? `<p class="tv-story">${c.story}</p>` : ""}${c.country === "India" && ROOTS.length ? `<div class="label" style="margin:.2rem 0 .6rem">home and schools</div><div class="tv-cards" style="margin-bottom:1.6rem">${ROOTS.map(p => `<div class="pc root"><div class="pm">${p.kind === "home" ? "⌂" : "✎"}</div><div class="nm">${p.name}</div><div class="kd">${p.label}</div></div>`).join("")}</div><div class="label" style="margin:0 0 .6rem">travels</div>` : ""}
     <div class="tv-cards">${c.pl.map((p, i) => `<div class="pc${p === place ? " on" : ""}${p.note && p.note.length > 140 ? " wide" : ""}" data-i="${i}" style="animation-delay:${i * 45}ms">
       ${p.photo ? `<img src="${p.photo}" alt="${p.name}" loading="lazy">` : ""}
       <div class="pm">${code(c.country)}<br>✶</div>
