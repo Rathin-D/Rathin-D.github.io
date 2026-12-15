@@ -134,7 +134,6 @@ const facts = [
   `farthest east <i>${east.name}</i> ${east.lon.toFixed(1)}° E`,
   `farthest west <i>${west.name}</i> ${Math.abs(west.lon).toFixed(1)}° W`,
   `from <i>430 m below</i> sea level at the Dead Sea to <i>3,883 m above</i> it on the Klein Matterhorn`,
-  `mountains <i>the Alps</i> from the Swiss, French, Italian and German sides, <i>the Dolomites</i> and <i>the Carpathians</i>`,
 ];
 document.getElementById("facts").innerHTML = facts.map(f => `<span class="tv-fact">${f}</span>`).join("");
 const io = new IntersectionObserver(es => es.forEach(e => {
