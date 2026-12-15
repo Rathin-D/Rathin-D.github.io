@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=DM+Sans:wght@600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=20261215i">
+<link rel="stylesheet" href="assets/css/style.css?v=20261215j">
 <style>
 /* ---- counters ---- */
 .tv-stats { display: flex; flex-wrap: wrap; gap: 2.2rem 3.2rem; margin: 1.6rem 0 .4rem; }
@@ -73,7 +73,7 @@
 .st .in { border: 1px solid var(--line); padding: .6rem .6rem .5rem; height: 100%; display: flex; flex-direction: column; background: var(--paper); }
 .st svg { width: 100%; height: 4.4rem; display: block; margin-bottom: .45rem; }
 .st svg path { fill: rgba(var(--blue-rgb), .78); stroke: none; }
-.st svg path.disp { fill: none; stroke: var(--ink-2); stroke-width: .9; stroke-dasharray: 2.5 2; }
+.st svg path.disp { fill: none; stroke: var(--muted); stroke-opacity: .45; stroke-width: .6; stroke-dasharray: 1.5 1.5; }
 .st .n { font-family: var(--serif-display); font-size: 1rem; line-height: 1.15; color: var(--ink); }
 .st .c { font-family: var(--mono); font-size: .66rem; color: var(--muted); margin-top: .2rem; }
 .st.on .in { border-color: var(--blue); background: linear-gradient(var(--blue-soft), var(--blue-soft)), var(--paper); }
@@ -115,10 +115,10 @@
   <div id="conts" style="padding-bottom:3rem"></div>
 </div>
 
-<script src="data/profile.js?v=20261215i"></script>
-<script src="data/papers.js?v=20261215i"></script>
-<script src="assets/js/site.js?v=20261215i"></script>
-<script src="data/places.js?v=20261215i"></script>
+<script src="data/profile.js?v=20261215j"></script>
+<script src="data/papers.js?v=20261215j"></script>
+<script src="assets/js/site.js?v=20261215j"></script>
+<script src="data/places.js?v=20261215j"></script>
 <script src="assets/vendor/d3.min.js"></script>
 <script src="assets/vendor/topojson-client.min.js"></script>
 <script>
@@ -161,7 +161,7 @@ const box = document.getElementById("globe"), cv = document.getElementById("cv")
 let ctx, W, R0, dpr;
 const proj = d3.geoOrthographic().clipAngle(90).precision(0.4);
 const path = d3.geoPath(proj);
-let DISPUTED = [], hatch = null;
+let DISPUTED = [];
 let rot = [-20, -28, 0], k = 1, target = null, spin = true, hover = null, sel = null, selPlace = null, land = [], byName = {};
 const fit = () => { dpr = Math.min(2, window.devicePixelRatio || 1); W = box.clientWidth; cv.width = W * dpr; cv.height = W * dpr; ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); R0 = W / 2 - 6; };
 fit(); window.addEventListener("resize", fit);
@@ -201,13 +201,11 @@ function draw() {
     c.fillStyle = !v ? T.land : (v === sel ? `rgba(${T.deep},.92)` : v === hover ? `rgba(${T.blue},.85)` : `rgba(${T.blue},.62)`);
     c.fill(); c.strokeStyle = v ? `rgba(${T.deep},.55)` : (T.dark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.08)"); c.lineWidth = .5; c.stroke();
   });
-  // disputed areas: neutral hatching and a dashed border
+  // disputed areas: plain land colour with a faint, fine dashed border
   if (DISPUTED.length) {
-    if (!hatch || hatch.dark !== T.dark) { const h = document.createElement("canvas"); h.width = h.height = 6; const x = h.getContext("2d");
-      x.fillStyle = T.land; x.fillRect(0, 0, 6, 6); x.strokeStyle = T.dark ? "rgba(255,255,255,.35)" : "rgba(0,0,0,.28)"; x.lineWidth = 1;
-      x.beginPath(); x.moveTo(0, 6); x.lineTo(6, 0); x.moveTo(-1, 1); x.lineTo(1, -1); x.moveTo(5, 7); x.lineTo(7, 5); x.stroke();
-      hatch = c.createPattern(h, "repeat"); hatch.dark = T.dark; }
-    DISPUTED.forEach(d => { c.beginPath(); path(d); c.fillStyle = hatch; c.fill(); c.setLineDash([3, 2.5]); c.strokeStyle = T.dark ? "rgba(255,255,255,.75)" : "rgba(0,0,0,.6)"; c.lineWidth = .9; c.stroke(); c.setLineDash([]); });
+    c.lineDashOffset = 0; c.setLineDash([2, 2]);
+    DISPUTED.forEach(d => { c.beginPath(); path(d); c.fillStyle = T.land; c.fill(); c.strokeStyle = T.dark ? "rgba(255,255,255,.28)" : "rgba(0,0,0,.22)"; c.lineWidth = .6; c.stroke(); });
+    c.setLineDash([]);
   }
   // night side, as it is right now
   c.beginPath(); path(night()); c.fillStyle = T.night; c.fill();
@@ -215,7 +213,7 @@ function draw() {
   dash = (dash + .35) % 24;
   // a pale band under a dashed line, so the path stays visible over blue countries and the night side alike
   c.beginPath(); path(journey); c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = 3.4; c.stroke();
-  c.beginPath(); path(journey); c.setLineDash([6, 6]); c.lineDashOffset = -dash; c.strokeStyle = "#D9961A"; c.lineWidth = 1.8; c.stroke(); c.setLineDash([]);
+  c.beginPath(); path(journey); c.setLineDash([6, 6]); c.lineDashOffset = -dash; c.strokeStyle = "#D9961A"; c.lineWidth = 1.8; c.stroke(); c.setLineDash([]); c.lineDashOffset = 0;
   // places
   const ctr = proj.invert([W / 2, W / 2]);
   const r = Math.max(2, Math.min(4.2, 1.6 + k * .55));
