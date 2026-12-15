@@ -223,7 +223,7 @@ VIZ.billiard = function (canvas, readout, onChange) {
     ({ x: ctx, w: W, h: H } = fitCanvas(canvas));
     if (!keep) P = [[W * 0.08, H * 0.82], [W * 0.92, H * 0.82], [W * 0.31, H * 0.18]];
     const c = [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3];
-    p = c.slice(); const a = 0.7137; v = [Math.cos(a), -Math.sin(a)]; n = 0;
+    p = c.slice(); const a = 0.7137; v = [Math.cos(a), -Math.sin(a)]; n = 0; last = -1;
     ctx.clearRect(0, 0, W, H); outline(); info();
   }
   const side = (a, b, q) => (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]);
@@ -244,22 +244,44 @@ VIZ.billiard = function (canvas, readout, onChange) {
     readout.innerHTML = "angles <b>" + angles().map((x) => ((x * 180) / Math.PI).toFixed(1) + "°").join(" · ") + "</b>";
     if (onChange) onChange(angles().map((x) => (x * 180) / Math.PI));
   }
+  // exact ray tracing: move straight to the next wall, reflect there, and never step outside
+  let last = -1;
+  function nextHit(skip) {
+    let best = null;
+    for (let i = 0; i < 3; i++) {
+      if (i === skip) continue;
+      const a = P[i], b = P[(i + 1) % 3], ex = b[0] - a[0], ey = b[1] - a[1];
+      const den = v[0] * ey - v[1] * ex; if (Math.abs(den) < 1e-12) continue;
+      const wx = a[0] - p[0], wy = a[1] - p[1];
+      const t = (wx * ey - wy * ex) / den, u = (wx * v[1] - wy * v[0]) / den;
+      if (t > 1e-9 && u >= -1e-9 && u <= 1 + 1e-9 && (!best || t < best.t)) best = { t, u, i, ex, ey };
+    }
+    return best;
+  }
+  function inside(q) { const s0 = side(P[0], P[1], P[2]) > 0 ? 1 : -1; return [0, 1, 2].every((i) => side(P[i], P[(i + 1) % 3], q) * s0 >= -1e-6 * W * W); }
+  function restart() { p = [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3]; last = -1; }
   function step() {
     if (drag < 0) {
-      const s0 = side(P[0], P[1], P[2]) > 0 ? 1 : -1;
       ctx.strokeStyle = `rgba(${TH.blueRGB},0.16)`; ctx.lineWidth = 1;
-      for (let k = 0; k < 8; k++) {
-        let q = [p[0] + v[0] * 2, p[1] + v[1] * 2];
-        for (let i = 0; i < 3; i++) {
-          const a = P[i], b = P[(i + 1) % 3];
-          if (side(a, b, q) * s0 < 0) {
-            const ex = b[0] - a[0], ey = b[1] - a[1], L = Math.hypot(ex, ey), nx = -ey / L, ny = ex / L, d = v[0] * nx + v[1] * ny;
-            v = [v[0] - 2 * d * nx, v[1] - 2 * d * ny];
-            q = [p[0] + v[0] * 2, p[1] + v[1] * 2];
-          }
+      let remain = 16, guard = 0;
+      ctx.beginPath(); ctx.moveTo(...p);
+      while (remain > 1e-9 && guard++ < 50) {
+        const h = nextHit(last);
+        if (!h) { restart(); ctx.moveTo(...p); break; }
+        if (h.t > remain) { p = [p[0] + v[0] * remain, p[1] + v[1] * remain]; ctx.lineTo(...p); remain = 0; break; }
+        p = [p[0] + v[0] * h.t, p[1] + v[1] * h.t]; ctx.lineTo(...p); remain -= h.t;
+        if (h.u < 1e-3 || h.u > 1 - 1e-3) {
+          // a corner: reflection is not defined there, so send the ball straight back and step slightly inside
+          v = [-v[0], -v[1]]; const c = [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3];
+          p = [p[0] + (c[0] - p[0]) * 1e-3, p[1] + (c[1] - p[1]) * 1e-3]; last = -1;
+        } else {
+          const L = Math.hypot(h.ex, h.ey), nx = -h.ey / L, ny = h.ex / L, d = v[0] * nx + v[1] * ny;
+          v = [v[0] - 2 * d * nx, v[1] - 2 * d * ny]; const m = Math.hypot(v[0], v[1]); v = [v[0] / m, v[1] / m]; last = h.i;
         }
-        ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.stroke(); p = q; n++;
       }
+      ctx.stroke();
+      if (!inside(p)) restart();
+      n += 8;
       if (n > 24000) { ctx.clearRect(0, 0, W, H); outline(); n = 0; }
     }
     requestAnimationFrame(step);
