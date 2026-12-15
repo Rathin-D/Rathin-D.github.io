@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=DM+Sans:wght@600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=20261215d">
+<link rel="stylesheet" href="assets/css/style.css?v=20261215e">
 <style>
 /* ---- counters ---- */
 .tv-stats { display: flex; flex-wrap: wrap; gap: 2.2rem 3.2rem; margin: 1.6rem 0 .4rem; }
@@ -52,7 +52,12 @@
 .pc img { width: calc(100% + 2rem); margin: -1.15rem -1rem .8rem; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
 .pc .nm { font-family: var(--serif-display); font-size: 1.3rem; line-height: 1.15; color: var(--ink); padding-right: 3rem; }
 .pc .co { font-family: var(--mono); font-size: .7rem; color: var(--muted); margin-top: .45rem; letter-spacing: .02em; }
-.pc .nt { font-family: var(--serif-display); font-style: italic; font-size: .95rem; line-height: 1.4; color: var(--ink-2); margin-top: .6rem; }
+.pc .nt { font-family: var(--serif); font-size: .98rem; line-height: 1.6; color: var(--ink-2); margin-top: .7rem; }
+.pc .nt p { margin: 0 0 .7em; } .pc .nt p:last-child { margin-bottom: 0; }
+.pc .nt.long:not(.open) { max-height: 7.2em; overflow: hidden; -webkit-mask: linear-gradient(#000 55%, transparent); mask: linear-gradient(#000 55%, transparent); }
+.pc .more { margin-top: .5rem; font-family: var(--mono); font-size: .72rem; color: var(--blue); background: none; border: none; padding: 0; cursor: pointer; }
+.pc.wide { grid-column: 1 / -1; }
+.tv-story { font-family: var(--serif); font-size: 1.02rem; line-height: 1.6; color: var(--ink-2); margin: -.4rem 0 1.2rem; max-width: 40em; }
 .pc .kd { font-family: var(--mono); font-size: .68rem; color: var(--blue); margin-top: .25rem; text-transform: uppercase; letter-spacing: .08em; }
 .pc .pm { position: absolute; right: .7rem; top: .9rem; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1.5px dashed rgba(var(--blue-rgb), .55); display: grid; place-items: center; font-family: var(--mono); font-size: .58rem; color: rgba(var(--blue-rgb), .8); transform: rotate(-14deg); text-align: center; line-height: 1.05; }
 @keyframes pcIn { from { opacity: 0; transform: translateY(10px) rotate(1deg); } to { opacity: 1; transform: none; } }
@@ -110,10 +115,10 @@
   <div id="conts" style="padding-bottom:3rem"></div>
 </div>
 
-<script src="data/profile.js?v=20261215d"></script>
-<script src="data/papers.js?v=20261215d"></script>
-<script src="assets/js/site.js?v=20261215d"></script>
-<script src="data/places.js?v=20261215d"></script>
+<script src="data/profile.js?v=20261215e"></script>
+<script src="data/papers.js?v=20261215e"></script>
+<script src="assets/js/site.js?v=20261215e"></script>
+<script src="data/places.js?v=20261215e"></script>
 <script src="assets/vendor/d3.min.js"></script>
 <script src="assets/vendor/topojson-client.min.js"></script>
 <script>
@@ -312,15 +317,16 @@ function choose(c, place) {
   sel = c; selPlace = place || null;
   const p0 = place || c.pl[0];
   flyTo(place ? place.lon : d3.mean(c.pl, p => p.lon), place ? place.lat : d3.mean(c.pl, p => p.lat), place ? Math.max(zoomFor(c), 3) : zoomFor(c));
-  panel.innerHTML = `<div class="label">${c.continent}</div><h2>${c.country}</h2><div class="sub">${c.pl.length} ${c.pl.length === 1 ? "place" : "places"}</div>
-    <div class="tv-cards">${c.pl.map((p, i) => `<div class="pc${p === place ? " on" : ""}" data-i="${i}" style="animation-delay:${i * 45}ms">
+  panel.innerHTML = `<div class="label">${c.continent}</div><h2>${c.country}</h2><div class="sub">${c.pl.length} ${c.pl.length === 1 ? "place" : "places"}</div>${c.story ? `<p class="tv-story">${c.story}</p>` : ""}
+    <div class="tv-cards">${c.pl.map((p, i) => `<div class="pc${p === place ? " on" : ""}${p.note && p.note.length > 140 ? " wide" : ""}" data-i="${i}" style="animation-delay:${i * 45}ms">
       ${p.photo ? `<img src="${p.photo}" alt="${p.name}" loading="lazy">` : ""}
       <div class="pm">${code(c.country)}<br>✶</div>
       <div class="nm">${p.name}</div>
       <div class="co">${Math.abs(p.lat).toFixed(2)}° ${p.lat >= 0 ? "N" : "S"} · ${Math.abs(p.lon).toFixed(2)}° ${p.lon >= 0 ? "E" : "W"}</div>
       ${p.kind ? `<div class="kd">${p.kind === "peak" ? "▲ mountain top" : "landscape"}</div>` : ""}
-      ${p.note ? `<div class="nt">${p.note}</div>` : ""}
+      ${p.note ? `<div class="nt${p.note.length > 260 ? " long" : ""}">${p.note.split("\n\n").map(x => `<p>${x}</p>`).join("")}</div>${p.note.length > 260 ? `<button class="more">read the story ↓</button>` : ""}` : ""}
     </div>`).join("")}</div>`;
+  panel.querySelectorAll(".more").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); const n = b.previousElementSibling; n.classList.toggle("open"); b.textContent = n.classList.contains("open") ? "show less ↑" : "read the story ↓"; }));
   panel.querySelectorAll(".pc").forEach(el => el.addEventListener("click", () => { const p = c.pl[+el.dataset.i]; selPlace = p; flyTo(p.lon, p.lat, Math.max(zoomFor(c), 3.2));
     panel.querySelectorAll(".pc").forEach(x => x.classList.toggle("on", x === el)); }));
   document.querySelectorAll(".st").forEach(s => s.classList.toggle("on", s.dataset.c === c.country));
