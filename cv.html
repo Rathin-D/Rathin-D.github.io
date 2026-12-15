@@ -85,9 +85,17 @@ document.getElementById('z-eu').onclick = () => goTo(11, 49.5, 5.5);
 document.getElementById('z-us').onclick = () => goTo(-95, 40, 2.6);
 document.getElementById('z-as').onclick = () => goTo(100, 30, 2.4);
 document.getElementById('z-all').onclick = () => svg.transition().duration(750).call(zoom.transform, d3.zoomIdentity);
-fetch('assets/vendor/countries-110m.json').then(r => r.json()).then(w => {
-  const feats = topojson.feature(w, w.objects.countries).features;
+Promise.all([fetch('assets/vendor/countries-50m.json').then(r => r.json()), fetch('data/india-official.json').then(r => r.json()).catch(() => null), fetch('data/levant.json').then(r => r.json()).catch(() => null)]).then(([w, india, lev]) => {
+  // fix the few island pieces wound the wrong way, and draw India with its official Survey of India boundary, over its neighbours
+  const fixPoly = poly => d3.geoArea({ type: 'Polygon', coordinates: poly }) > 2 * Math.PI ? poly.map(r => r.slice().reverse()) : poly;
+  let feats = topojson.feature(w, w.objects.countries).features.map(f => { const g = f.geometry; if (g) g.coordinates = g.type === 'Polygon' ? fixPoly(g.coordinates) : g.coordinates.map(fixPoly); return f; });
+  const IN = feats.find(f => f.properties.name === 'India');
+  if (IN && india) { IN.geometry = india; feats = feats.filter(f => f !== IN).concat(IN); }
+  const IL = feats.find(f => f.properties.name === 'Israel');
+  if (IL && lev) IL.geometry = lev.israel;
   G.append('g').selectAll('path').data(feats).join('path').attr('class', 'land').attr('d', path);
+  // West Bank, Gaza and the Golan Heights, drawn as disputed with dashed borders
+  if (lev) G.append('g').selectAll('path').data(lev.disputed.map(d => ({ type: 'Feature', properties: { name: d.name }, geometry: d.geometry }))).join('path').attr('class', 'land disputed').attr('d', path);
   const LG = G.append('g');
   const byCity = d3.groups(talks.map((t, i) => ({...t, i})).filter(t => t.lat != null), t => t.city);
   const home = proj([9.95, 49.79]);
