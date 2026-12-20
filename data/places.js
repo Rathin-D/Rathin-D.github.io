@@ -1,3 +1,6 @@
+// Travel stories (notes and country intros) are hidden on the page. Set to true to show them again.
+window.SHOW_STORIES = false;
+
 // ============================================================
 // EDIT ME — every country and place I have been to.
 // Each place: [name, latitude, longitude, kind, photo, note]; the last three are optional.
