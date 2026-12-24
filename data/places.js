@@ -12,7 +12,7 @@ window.SHOW_STORIES = false;
 // `tag` marks a place that matters on its own: shown on the globe with a small label.
 // ============================================================
 window.PLACES = [
-  { country: "Austria", continent: "Europe", places: [["Salzburg", 47.81, 13.04]] },
+  { country: "Austria", continent: "Europe", places: [["Salzburg", 47.81, 13.04], ["Untersberg", 47.72, 13.01, "peak"]] },
   { country: "Belgium", continent: "Europe", places: [["Brussels", 50.85, 4.35], ["Antwerp", 51.22, 4.40], ["Bruges", 51.21, 3.22], ["Leuven", 50.88, 4.70], ["Ghent", 51.05, 3.72]] },
   { country: "Czechia", continent: "Europe", places: [["Prague", 50.08, 14.44]] },
   { country: "Finland", continent: "Europe", places: [["Helsinki", 60.17, 24.94]] },
