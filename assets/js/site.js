@@ -107,6 +107,7 @@ window.SITE = {
     const L = [];
     if (p.arxiv) L.push(`<a href="https://arxiv.org/abs/${p.arxiv}" target="_blank" rel="noopener">arXiv:${p.arxiv}</a>`);
     if (p.doi) L.push(`<a href="https://doi.org/${p.doi}" target="_blank" rel="noopener">journal</a>`);
+    if (p.pdf) L.push(`<a href="${p.pdf}" target="_blank" rel="noopener">PDF</a>`);
     if (p.code) L.push(`<a href="${p.code}" target="_blank" rel="noopener">code</a>`);
     return L.join("");
   },

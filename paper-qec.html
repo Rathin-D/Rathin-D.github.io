@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
 <script defer src="assets/vendor/katex/katex.min.js"></script>
 <script defer src="assets/vendor/katex/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/css/style.css?v=20261226b">
+<link rel="stylesheet" href="assets/css/style.css?v=20261230">
 </head>
 <body data-page="papers">
 <div class="wrap"><div class="page-head detail">
@@ -33,7 +33,7 @@
   <h1 style="font-size:clamp(1.9rem,4vw,2.8rem);margin-top:.4em">Scalable quantum error correction with a learned local rule</h1>
   <div class="meta"><b>R. N. Das</b></div>
   <div class="meta italic muted">Under review at PRX Intelligence · 2026</div>
-  <div class="paper" style="border:none;padding:10px 0;display:block"><div class="links"><a href="https://github.com/Rathin-D/Learning-Local-Rules-for-Quantum-Error-Correction-at-Scale" target="_blank" rel="noopener">code</a><a href="papers.html?theme=learning">Teaching Machines Quantum Physics</a></div></div>
+  <div class="paper" style="border:none;padding:10px 0;display:block"><div class="links"><a href="https://github.com/Rathin-D/Learning-Local-Rules-for-Quantum-Error-Correction-at-Scale/blob/main/paper/scalable_qec_learned_local_rule.pdf" target="_blank" rel="noopener">PDF</a><a href="https://github.com/Rathin-D/Learning-Local-Rules-for-Quantum-Error-Correction-at-Scale" target="_blank" rel="noopener">code</a><a href="papers.html?theme=learning">Teaching Machines Quantum Physics</a></div></div>
   
   <div class="box"><h3>in one line</h3><p class="lead" style="margin:0">A single neural network, copied to every parity check of the toric code, learns to correct errors using only information from its neighbours, and the same network then serves as its own coarser level.</p></div>
   <div class="prose"><p>Quantum computers must correct their errors continuously while they operate. Most decoders collect every check result in one place, which becomes a bottleneck as devices grow. Local decoders avoid this by giving each check its own processor that exchanges information only with its nearest neighbours, but all such rules have so far been designed by hand. Here, a neural network with a memory of 16 numbers per check is copied to every check of the toric code. It learns a strictly local decoding rule by imitating a standard decoder and tolerates faulty check readings.</p><p>On codes from 5 × 5 to 19 × 19, the failure rate decreases with code size at every noise level tested up to 1.8%, and an independently trained network reproduces this behaviour in a test fixed in advance. On larger grids a few distant pairs of defects remain uncorrected. Running the same frozen network on blocks of 4 × 4 checks, alternating in time with the original rule, removes most of these failures. Failures drop from 75 to none in 2,000 runs on a 160 × 160 grid, and from 18.4% to 0.5% on a 256 × 256 grid. A natural next step is to run both levels continuously under persistent noise.</p></div>
@@ -41,9 +41,9 @@
     <span><a href="paper-sqst.html">← newer</a></span><span><a href="paper-lg.html">older →</a></span>
   </div>
 </div></div>
-<script src="data/profile.js?v=20261226b"></script>
-<script src="data/papers.js?v=20261226b"></script>
-<script src="assets/js/site.js?v=20261226b"></script>
+<script src="data/profile.js?v=20261230"></script>
+<script src="data/papers.js?v=20261230"></script>
+<script src="assets/js/site.js?v=20261230"></script>
 <script>SITE.math(document.querySelector('.detail'));</script>
 </body>
 </html>

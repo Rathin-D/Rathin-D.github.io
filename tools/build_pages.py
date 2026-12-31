@@ -62,6 +62,7 @@ for i, p in enumerate(papers):
     links = []
     if p.get("arxiv"): links.append(f'<a href="https://arxiv.org/abs/{p["arxiv"]}" target="_blank" rel="noopener">arXiv:{p["arxiv"]}</a>')
     if p.get("doi"): links.append(f'<a href="https://doi.org/{p["doi"]}" target="_blank" rel="noopener">journal</a>')
+    if p.get("pdf"): links.append(f'<a href="{esc(p["pdf"])}" target="_blank" rel="noopener">PDF</a>')
     if p.get("code"): links.append(f'<a href="{esc(p["code"])}" target="_blank" rel="noopener">code</a>')
     links += [f'<a href="papers.html?theme={t}">{esc(themes[t]["title"])}</a>' for t in p["themes"] if t in themes]
     prev_p = papers[i - 1] if i > 0 else None
